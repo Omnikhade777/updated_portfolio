@@ -1,0 +1,489 @@
+// Om Nikhade portfolio CMS. PostgreSQL is the source of truth for all editable content.
+
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum ProjectStatus {
+  COMPLETED
+  IN_DEVELOPMENT
+  LIVE
+  ARCHIVED
+}
+
+enum MediaPurpose {
+  PROFILE
+  PROJECT
+  ICON
+  CERTIFICATE
+  RESUME
+  DOCUMENT
+  BRANDING
+  OTHER
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum AnalyticsType {
+  RESUME_DOWNLOAD
+  CONTACT_SUBMISSION
+  GITHUB_CLICK
+  LINKEDIN_CLICK
+  EMAIL_CLICK
+}
+
+// ---------------------------------------------------------------- auth
+
+model AdminUser {
+  id               String         @id @default(cuid())
+  email            String         @unique
+  passwordHash     String
+  failedLoginCount Int            @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  sessions         AdminSession[]
+}
+
+model AdminSession {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  csrfToken  String
+  userAgent  String?
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())
+  user       AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------- site configuration
+
+/// Key/value JSON settings. Every key is declared in the settings registry (src/modules/settings/registry.ts).
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Singleton documents (profile, hero, about, contact). Real draft / publish.
+model ContentBlock {
+  key           String    @id
+  draftData     Json?
+  publishedData Json?
+  publishedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+/// One row per page section: visibility, order, titles and nav presence.
+model Section {
+  key       String   @id
+  title     String
+  subtitle  String?
+  navLabel  String
+  showInNav Boolean  @default(true)
+  isVisible Boolean  @default(true)
+  sortOrder Int      @default(0)
+  config    Json     @default("{}")
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+// ---------------------------------------------------------------- media
+
+model Media {
+  id           String       @id @default(cuid())
+  purpose      MediaPurpose @default(OTHER)
+  storageKey   String       @unique
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  altText      String       @default("")
+  isPrivate    Boolean      @default(false)
+  checksum     String
+  variants     Json         @default("[]")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  projectThumbs    Project[]        @relation("ProjectThumb")
+  skills           Skill[]
+  achievementCerts Achievement[]    @relation("AchievementCert")
+  achievementDocs  Achievement[]    @relation("AchievementDoc")
+  caseCovers       CaseStudy[]      @relation("CaseCover")
+  projectMedia     ProjectMedia[]
+  caseMedia        CaseStudyMedia[]
+  testimonials     Testimonial[]
+
+  @@index([purpose])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------- skills
+
+model SkillCategory {
+  id        String        @id @default(cuid())
+  slug      String        @unique
+  name      String
+  iconKey   String?
+  sortOrder Int           @default(0)
+  status    ContentStatus @default(PUBLISHED)
+  isVisible Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  skills    Skill[]
+
+  @@index([sortOrder])
+}
+
+model Skill {
+  id          String        @id @default(cuid())
+  categoryId  String
+  name        String
+  iconKey     String?
+  iconMediaId String?
+  proficiency Int?
+  sortOrder   Int           @default(0)
+  status      ContentStatus @default(PUBLISHED)
+  isVisible   Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  category  SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  iconMedia Media?        @relation(fields: [iconMediaId], references: [id], onDelete: SetNull)
+
+  projects    ProjectSkill[]
+  experiences ExperienceSkill[]
+  caseStudies CaseStudySkill[]
+  services    ServiceSkill[]
+
+  @@unique([categoryId, name])
+  @@index([categoryId, sortOrder])
+}
+
+// ---------------------------------------------------------------- content collections
+
+model Experience {
+  id               String        @id @default(cuid())
+  company          String
+  companyUrl       String?
+  role             String
+  employmentType   String
+  location         String?
+  startDate        String?
+  endDate          String?
+  durationLabel    String?
+  isCurrent        Boolean       @default(false)
+  summary          String        @default("")
+  responsibilities Json          @default("[]")
+  isConfidential   Boolean       @default(false)
+  confidentialNote String?
+  sortOrder        Int           @default(0)
+  status           ContentStatus @default(DRAFT)
+  isVisible        Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  skills ExperienceSkill[]
+
+  @@index([status, isVisible, sortOrder])
+}
+
+model CaseStudy {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  title            String
+  tagline          String        @default("")
+  overview         String        @default("")
+  problem          String        @default("")
+  solution         String        @default("")
+  role             Json          @default("[]")
+  architecture     Json          @default("[]")
+  features         Json          @default("[]")
+  impact           Json          @default("[]")
+  durationLabel    String?
+  isFeatured       Boolean       @default(false)
+  isConfidential   Boolean       @default(true)
+  confidentialNote String?
+  coverMediaId     String?
+  sortOrder        Int           @default(0)
+  status           ContentStatus @default(DRAFT)
+  isVisible        Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  cover  Media?           @relation("CaseCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  skills CaseStudySkill[]
+  media  CaseStudyMedia[]
+
+  @@index([status, isVisible, sortOrder])
+}
+
+model Project {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  name             String
+  shortDescription String        @default("")
+  description      String        @default("")
+  problem          String        @default("")
+  solution         String        @default("")
+  features         Json          @default("[]")
+  architecture     String        @default("")
+  role             String        @default("")
+  githubUrl        String?
+  liveUrl          String?
+  videoUrl         String?
+  projectStatus    ProjectStatus @default(IN_DEVELOPMENT)
+  isFeatured       Boolean       @default(false)
+  isConfidential   Boolean       @default(false)
+  confidentialNote String?
+  thumbnailId      String?
+  sortOrder        Int           @default(0)
+  status           ContentStatus @default(DRAFT)
+  isVisible        Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  thumbnail Media?         @relation("ProjectThumb", fields: [thumbnailId], references: [id], onDelete: SetNull)
+  skills    ProjectSkill[]
+  media     ProjectMedia[]
+
+  @@index([status, isVisible, sortOrder])
+  @@index([isFeatured])
+}
+
+model Education {
+  id          String        @id @default(cuid())
+  degree      String
+  field       String        @default("")
+  institution String
+  location    String?
+  startYear   String?
+  endYear     String?
+  grade       String?
+  description String        @default("")
+  sortOrder   Int           @default(0)
+  status      ContentStatus @default(DRAFT)
+  isVisible   Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status, isVisible, sortOrder])
+}
+
+model Achievement {
+  id            String        @id @default(cuid())
+  title         String
+  eventName     String        @default("")
+  category      String        @default("")
+  description   String        @default("")
+  year          String?
+  certificateId String?
+  documentId    String?
+  sortOrder     Int           @default(0)
+  status        ContentStatus @default(DRAFT)
+  isVisible     Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  certificate Media? @relation("AchievementCert", fields: [certificateId], references: [id], onDelete: SetNull)
+  document    Media? @relation("AchievementDoc", fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@index([status, isVisible, sortOrder])
+}
+
+model Service {
+  id          String        @id @default(cuid())
+  title       String
+  description String        @default("")
+  iconKey     String?
+  ctaLabel    String?
+  ctaUrl      String?
+  sortOrder   Int           @default(0)
+  status      ContentStatus @default(DRAFT)
+  isVisible   Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  skills ServiceSkill[]
+
+  @@index([status, isVisible, sortOrder])
+}
+
+model ProcessStep {
+  id          String        @id @default(cuid())
+  title       String
+  description String        @default("")
+  iconKey     String?
+  sortOrder   Int           @default(0)
+  status      ContentStatus @default(DRAFT)
+  isVisible   Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status, isVisible, sortOrder])
+}
+
+model Testimonial {
+  id         String        @id @default(cuid())
+  authorName String
+  authorRole String?
+  company    String?
+  quote      String
+  avatarId   String?
+  sortOrder  Int           @default(0)
+  status     ContentStatus @default(DRAFT)
+  isVisible  Boolean       @default(false)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  avatar Media? @relation(fields: [avatarId], references: [id], onDelete: SetNull)
+
+  @@index([status, isVisible, sortOrder])
+}
+
+model SocialLink {
+  id        String        @id @default(cuid())
+  platform  String
+  label     String
+  url       String
+  iconKey   String?
+  trackKey  String?
+  sortOrder Int           @default(0)
+  status    ContentStatus @default(PUBLISHED)
+  isVisible Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, isVisible, sortOrder])
+}
+
+// ---------------------------------------------------------------- join tables
+
+model ProjectSkill {
+  projectId String
+  skillId   String
+  sortOrder Int     @default(0)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+  @@index([skillId])
+}
+
+model ExperienceSkill {
+  experienceId String
+  skillId      String
+  sortOrder    Int        @default(0)
+  experience   Experience @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+  skill        Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([experienceId, skillId])
+  @@index([skillId])
+}
+
+model CaseStudySkill {
+  caseStudyId String
+  skillId     String
+  sortOrder   Int       @default(0)
+  caseStudy   CaseStudy @relation(fields: [caseStudyId], references: [id], onDelete: Cascade)
+  skill       Skill     @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([caseStudyId, skillId])
+  @@index([skillId])
+}
+
+model ServiceSkill {
+  serviceId String
+  skillId   String
+  sortOrder Int     @default(0)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([serviceId, skillId])
+  @@index([skillId])
+}
+
+model ProjectMedia {
+  projectId String
+  mediaId   String
+  sortOrder Int     @default(0)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  media     Media   @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@id([projectId, mediaId])
+  @@index([mediaId])
+}
+
+model CaseStudyMedia {
+  caseStudyId String
+  mediaId     String
+  sortOrder   Int       @default(0)
+  caseStudy   CaseStudy @relation(fields: [caseStudyId], references: [id], onDelete: Cascade)
+  media       Media     @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@id([caseStudyId, mediaId])
+  @@index([mediaId])
+}
+
+// ---------------------------------------------------------------- messages, analytics, history
+
+model ContactMessage {
+  id                 String             @id @default(cuid())
+  name               String
+  email              String
+  subject            String
+  inquiryType        String
+  message            String
+  isRead             Boolean            @default(false)
+  notificationStatus NotificationStatus @default(PENDING)
+  notificationError  String?
+  createdAt          DateTime           @default(now())
+
+  @@index([isRead, createdAt])
+  @@index([inquiryType])
+}
+
+/// Intentionally holds no IP address, user agent or visitor id.
+model AnalyticsEvent {
+  id        String        @id @default(cuid())
+  type      AnalyticsType
+  day       DateTime      @db.Date
+  createdAt DateTime      @default(now())
+
+  @@index([type, day])
+}
+
+model ContentRevision {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  snapshot   Json
+  label      String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+}
