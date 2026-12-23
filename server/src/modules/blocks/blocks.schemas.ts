@@ -13,6 +13,8 @@ export const profileSchema = z.object({
   introduction: rich(2000),
   positioning: rich(2000),
   photoMediaId: mediaId,
+  /** Transparent cut-out used while the light theme is active (e.g. different shirt). Optional. */
+  photoLightMediaId: mediaId.optional(),
   showEmail: z.boolean().default(true),
   showPhone: z.boolean().default(true),
   showLocation: z.boolean().default(true),

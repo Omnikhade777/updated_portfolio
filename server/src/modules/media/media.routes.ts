@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
-import { env } from '../../config/env.js';
+import { corsOrigins, env } from '../../config/env.js';
 import { invalidatePublicContent } from '../../lib/content-cache.js';
 import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import { text } from '../../lib/fields.js';
@@ -252,9 +252,13 @@ export async function streamMedia(
   if (obj.size) res.setHeader('Content-Length', String(obj.size));
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-  // Locks down SVG (and anything unexpected). Skipped for PDFs because Chrome's PDF viewer refuses CSP sandbox.
   if (type !== 'application/pdf') {
+    // Locks down SVG (and anything unexpected).
     res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox");
+  } else {
+    // Chrome's PDF viewer refuses CSP sandbox / object-src 'none'. Allow only our own sites to frame it (resume preview).
+    res.setHeader('Content-Security-Policy', `frame-ancestors 'self' ${corsOrigins.join(' ')}`.trim());
+    res.removeHeader('X-Frame-Options');
   }
   res.setHeader('Cache-Control', opts.private ? 'private, no-store' : 'public, max-age=31536000, immutable');
   if (opts.name) {

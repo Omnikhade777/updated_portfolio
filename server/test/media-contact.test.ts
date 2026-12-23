@@ -237,6 +237,8 @@ describe('resume', () => {
     expect(d.headers['content-disposition']).toMatch(/attachment; filename="Om-Nikhade-Resume.pdf"/);
     expect(Buffer.from(d.body).toString('latin1').startsWith('%PDF')).toBe(true);
     const pv = await pub().get('/api/public/resume/preview');
+    expect(pv.headers['content-security-policy']).toContain('frame-ancestors');
+    expect(pv.headers['x-frame-options']).toBeUndefined(); // so the site can embed the preview
     expect(pv.headers['content-disposition']).toMatch(/^inline/);
     expect((await c.get('/api/admin/resume')).body.downloads).toBe(1); // preview not counted
     const id = (await c.get('/api/admin/resume')).body.file.id;
