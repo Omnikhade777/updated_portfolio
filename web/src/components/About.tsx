@@ -23,10 +23,16 @@ export function About({ d, sec }: { d: Portfolio; sec: Sec }) {
       <div className="about glass rv" ref={ref}>
         <h2 className="h2">{a.heading || sec.title}</h2>
         <Rich html={a.background} />
-        {a.whatIBuild && <><h3 className="mini">What I build</h3><Rich html={a.whatIBuild} /></>}
-        {a.philosophy && <><h3 className="mini">How I think</h3><Rich html={a.philosophy} /></>}
-        {a.showStrengths && a.strengths.length > 0 && (
-          <><h3 className="mini">Technical strengths</h3><ul className="chips">{a.strengths.map((s) => <li key={s}>{s}</li>)}</ul></>
+        {((a.whatIBuild || a.philosophy) || (a.showStrengths && a.strengths.length > 0)) && (
+          <div className="about-g">
+            <div>
+              {a.whatIBuild && <><h3 className="mini">What I build</h3><Rich html={a.whatIBuild} /></>}
+              {a.philosophy && <><h3 className="mini" style={{ marginTop: '1rem' }}>How I think</h3><Rich html={a.philosophy} /></>}
+            </div>
+            {a.showStrengths && a.strengths.length > 0 && (
+              <div><h3 className="mini">Strengths</h3><ul className="chips" style={{ marginTop: '.6rem' }}>{a.strengths.map((s) => <li key={s}>{s}</li>)}</ul></div>
+            )}
+          </div>
         )}
         {a.showApproach && a.approachSteps.length > 0 && (
           <>

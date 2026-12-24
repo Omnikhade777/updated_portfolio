@@ -1,8 +1,8 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { About } from './components/About';
 import { Achievements, Education } from './components/Credentials';
 import { Announcement, Cursor, Footer, FloatingWhatsapp, Nav, StarField } from './components/Chrome';
-import { CaseStudies, Process, Services, Testimonials } from './components/Content';
+import { CaseStudies, CaseStudyPage, Process, Services, Testimonials } from './components/Content';
 import { Contact } from './components/Contact';
 import { Experience } from './components/Experience';
 import { Hero } from './components/Hero';
@@ -39,7 +39,20 @@ const RENDER: Record<string, (p: { d: Portfolio; sec: Section }) => JSX.Element 
   process: Process, education: Education, achievements: Achievements, testimonials: Testimonials, contact: Contact,
 };
 
+/** Tiny hash router. "#/case-studies" is its own page; plain "#about" anchors stay on the home page. */
+function useRoute() {
+  const read = () => (location.hash.startsWith('#/') ? location.hash.slice(1).split('?')[0]! : '/');
+  const [route, setRoute] = useState(read);
+  useEffect(() => {
+    const on = () => { const r = read(); setRoute((p) => { if (p !== r) window.scrollTo(0, 0); return r; }); };
+    addEventListener('hashchange', on);
+    return () => removeEventListener('hashchange', on);
+  }, []);
+  return route;
+}
+
 export default function App() {
+  const route = useRoute();
   const { state, reload } = usePortfolio(PREVIEW);
   const d = state.status === 'ready' ? state.data : null;
   useSeo(d);
@@ -56,6 +69,7 @@ export default function App() {
     return d.navigation.links.filter((l) => !l.href.startsWith('#') || present.has(l.href));
   }, [d, visible]);
 
+  const onCase = route.startsWith('/case-studies');
   if (state.status === 'loading') return <div className="boot" role="status" aria-live="polite"><span className="bootdot" /> Loading…</div>;
   if (state.status === 'error' || !d) {
     return (
@@ -72,14 +86,23 @@ export default function App() {
       <Cursor enabled={d.features.customCursor} />
       {PREVIEW && <div className="previewbar">Preview mode: unpublished drafts are visible here.</div>}
       {d.announcement && <Announcement a={d.announcement} />}
-      <Nav d={d} links={links} hasBanner={!!d.announcement} />
-      <Hero d={d} />
-      <main>
-        {visible.map((s) => {
-          const C = RENDER[s.key];
-          return C ? <C key={s.key} d={d} sec={s} /> : null;
-        })}
-      </main>
+      {onCase ? (
+        <>
+          <Nav d={d} links={[{ label: 'Portfolio', href: '#/', external: false }]} cta={null} homeHref="#/" hasBanner={!!d.announcement} />
+          <main><CaseStudyPage d={d} sec={d.sections.find((s) => s.key === 'caseStudies')} /></main>
+        </>
+      ) : (
+        <>
+          <Nav d={d} links={links} hasBanner={!!d.announcement} />
+          <Hero d={d} />
+          <main>
+            {visible.map((s) => {
+              const C = RENDER[s.key];
+              return C ? <C key={s.key} d={d} sec={s} /> : null;
+            })}
+          </main>
+        </>
+      )}
       <Footer d={d} />
       <FloatingWhatsapp w={d.whatsapp} />
     </>

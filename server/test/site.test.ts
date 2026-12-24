@@ -162,7 +162,7 @@ describe('sections: visibility and order', () => {
     const keys: string[] = (await c.get('/api/admin/sections')).body.items.map((s: any) => s.key);
     const reordered = [...keys.filter((k) => k !== 'contact'), 'contact'].reverse();
     expect((await c.put('/api/admin/sections/reorder').send({ keys: reordered })).status).toBe(200);
-    expect((await portfolio()).sections.map((s: any) => s.key)).toEqual(reordered.filter((k) => k !== 'testimonials'));
+    expect((await portfolio()).sections.map((s: any) => s.key)).toEqual(reordered.filter((k) => k !== 'testimonials' && k !== 'process'));
     expect((await c.put('/api/admin/sections/reorder').send({ keys: ['bogus'] })).status).toBe(400);
 
     await c.put('/api/admin/sections/about').send({ title: 'Who I Am', navLabel: 'Me', showInNav: true, isVisible: true, subtitle: '' });

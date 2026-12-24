@@ -15,7 +15,7 @@ export const SECTION_DEFAULTS = [
   { key: 'experience', title: 'Work Experience', navLabel: 'Experience', showInNav: true },
   { key: 'caseStudies', title: 'Featured Case Study', navLabel: 'Case Study', showInNav: false },
   { key: 'projects', title: 'Projects', subtitle: 'Things I have built', navLabel: 'Projects', showInNav: true },
-  { key: 'process', title: 'How I Work', subtitle: 'From the first call to long-term maintenance', navLabel: 'Process', showInNav: false },
+  { key: 'process', title: 'How I Work', subtitle: 'From the first call to long-term maintenance', navLabel: 'Process', showInNav: false, isVisible: false },
   { key: 'education', title: 'Education', navLabel: 'Education', showInNav: false },
   { key: 'achievements', title: 'Achievements & Recognition', navLabel: 'Achievements', showInNav: false },
   { key: 'testimonials', title: 'Testimonials', navLabel: 'Testimonials', showInNav: false, isVisible: false },

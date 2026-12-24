@@ -75,7 +75,7 @@ export const SETTINGS = {
       cta: z.object({ show: z.boolean(), label: text(40), href: linkHref }),
       showThemeToggle: z.boolean(),
     }),
-    defaults: { extraLinks: [], cta: { show: true, label: 'Hire Me', href: '#contact' }, showThemeToggle: true },
+    defaults: { extraLinks: [], cta: { show: true, label: "Let's Talk", href: '#contact' }, showThemeToggle: true },
   }),
   footer: def({
     label: 'Footer',

@@ -122,3 +122,26 @@
 .boot{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:1rem;font:500 .9rem var(--f-mono);color:var(--muted);text-align:center}
 .bootdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);animation:blink 1s steps(2) infinite}
 .cstage{overflow-x:clip}
+
+/* ---- wordmark */
+.logo{gap:.7rem}
+.wm-badge{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;font:700 .86rem var(--f-display);letter-spacing:.02em;color:var(--bg);background:linear-gradient(135deg,var(--fg),var(--acc));box-shadow:0 0 22px -4px var(--glow)}
+.wm-text{display:flex;flex-direction:column;line-height:1.15}
+.wm-text b{font:700 1.08rem var(--f-display);letter-spacing:-.01em}
+.wm-text small{font:500 .6rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+@media (max-width:520px){.wm-text small{display:none}}
+
+/* ---- smaller hero terminal */
+.hero-g .term{max-width:430px;justify-self:end;width:100%}
+.term-h{padding:.5rem .85rem;font-size:.68rem}
+.term-h i{width:9px;height:9px}
+.term-b{padding:.8rem 1rem 1rem;font-size:.74rem;line-height:1.65;min-height:14.5em}
+@media (max-width:920px){.hero-g .term{justify-self:stretch;max-width:none}}
+
+/* ---- about layout */
+.about-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4rem 2.2rem;margin-top:1.4rem;align-items:start}
+.about-g .mini{margin-bottom:.4rem}
+@media (max-width:720px){.about-g{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- case study link on home */
+.cslink{display:flex;flex-direction:column;align-items:center;text-align:center;padding-block:.5rem}

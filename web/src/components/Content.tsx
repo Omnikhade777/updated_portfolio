@@ -43,11 +43,27 @@ export function Process({ d, sec }: { d: Portfolio; sec: Sec }) {
   );
 }
 
+/** The home page only shows a button. The full write-up lives on its own page (#/case-studies). */
 export function CaseStudies({ d, sec }: { d: Portfolio; sec: Sec }) {
+  const ref = useReveal<HTMLDivElement>();
   if (!d.caseStudies.length) return null;
+  const many = d.caseStudies.length > 1;
   return (
     <Section id={sec.key}>
-      <SectionHead title={sec.title} subtitle={sec.subtitle} />
+      <div className="cslink rv" ref={ref}>
+        {sec.subtitle && <p className="sub" style={{ marginBottom: '1rem' }}>{sec.subtitle}</p>}
+        <a className="btn mag" href="#/case-studies">{many ? 'View case studies' : 'View case study'} <Arrow /></a>
+      </div>
+    </Section>
+  );
+}
+
+export function CaseStudyPage({ d, sec }: { d: Portfolio; sec?: Sec }) {
+  return (
+    <Section id="case-studies" first>
+      <div style={{ marginBottom: '1.4rem' }}><a className="btn ghost mag" href="#/"><span aria-hidden="true">←</span> Back to portfolio</a></div>
+      <SectionHead title={sec?.title ?? 'Case Study'} subtitle={sec?.subtitle} />
+      {d.caseStudies.length === 0 && <p className="sub">No case studies are published yet.</p>}
       {d.caseStudies.map((c) => <CaseStudyCard key={c.id} c={c} />)}
     </Section>
   );

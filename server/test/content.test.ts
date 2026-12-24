@@ -21,7 +21,7 @@ describe('seed data', () => {
     expect(p.caseStudies[0].title).toBe('CFO Intent Radar');
     expect(p.skillCategories.map((x: any) => x.name)).toEqual(['Frontend', 'Backend', 'Database', 'AI & Automation', 'Tools & DevOps']);
     expect(p.services).toHaveLength(6);
-    expect(p.process).toHaveLength(7);
+    expect(p.process).toEqual([]); // the "How I work" section is hidden by default (steps are kept in the CMS)
     expect(p.achievements).toHaveLength(2);
     expect(p.projects).toEqual([]);
     const admin = await c.get('/api/admin/projects');

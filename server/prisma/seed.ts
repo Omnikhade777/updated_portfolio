@@ -65,7 +65,7 @@ const blocks = {
     showPhoto: true,
     photoMediaId: null,
     showAvailability: true,
-    primaryCta: { show: true, label: 'Hire Me', href: '#contact' },
+    primaryCta: { show: true, label: "Let's Talk", href: '#contact' },
     secondaryCta: { show: true, label: 'Download Resume', href: '#', action: 'resume' },
     showSocialLinks: true,
     showWhatsapp: true,
@@ -74,34 +74,15 @@ const blocks = {
   about: {
     heading: 'About Me',
     background:
-      "<p>B.Tech IT student at SVKM's NMIMS with hands-on experience building production-grade applications using React.js and Node.js. Experienced in converting business requirements into scalable software solutions for finance teams.</p><p>Focused on AI-driven workflows, automation, and systems that create real impact.</p>",
+      "<p>Full-stack developer and freelancer in Pune. I build production-grade web applications with React, Node.js and PostgreSQL, and turn business requirements into reliable software, with a focus on AI-driven workflows and automation.</p>",
     whatIBuild:
-      'I build applications that solve real-world problems, not just static websites. My focus is understanding user requirements and turning them into practical, reliable software solutions.',
-    philosophy:
-      'I focus on understanding the problem before choosing the technology. I spend time identifying edge cases because a good application should not only work in ideal situations but should also provide a reliable user experience in unexpected situations.',
-    strengths: [
-      'Node.js',
-      'React.js',
-      'SQL',
-      'PostgreSQL',
-      'Full-stack application development',
-      'Backend architecture',
-      'AI-driven workflows',
-      'Automation',
-    ],
-    approachHeading: 'My development approach',
-    approachSteps: [
-      'Understanding the problem',
-      'Requirement analysis',
-      'Documentation',
-      'Architecture and solution design',
-      'Development',
-      'Testing and edge-case handling',
-      'Deployment',
-      'Long-term maintenance and improvement',
-    ],
+      'Real applications, not just static sites: from requirements and architecture to deployment and maintenance.',
+    philosophy: '',
+    strengths: ['React.js', 'Node.js', 'TypeScript', 'PostgreSQL', 'REST APIs', 'AI automation'],
+    approachHeading: '',
+    approachSteps: [],
     showStrengths: true,
-    showApproach: true,
+    showApproach: false,
     showPhoto: false,
     photoMediaId: null,
   },
@@ -123,7 +104,7 @@ const blocks = {
 
 const categories: { name: string; icon: string; skills: [string, string][] }[] = [
   { name: 'Frontend', icon: 'lucide:layout', skills: [['React.js', 'si:react'], ['JavaScript', 'si:javascript'], ['TypeScript', 'si:typescript'], ['HTML', 'si:html5'], ['CSS', 'si:css3'], ['Tailwind CSS', 'si:tailwindcss']] },
-  { name: 'Backend', icon: 'lucide:server', skills: [['Node.js', 'si:nodedotjs'], ['Express.js', 'si:express'], ['REST APIs', 'lucide:webhook']] },
+  { name: 'Backend', icon: 'lucide:server', skills: [['Node.js', 'si:nodedotjs'], ['Express.js', 'si:express'], ['JavaScript', 'si:javascript'], ['TypeScript', 'si:typescript'], ['REST APIs', 'lucide:webhook']] },
   { name: 'Database', icon: 'lucide:database', skills: [['PostgreSQL', 'si:postgresql'], ['Prisma ORM', 'si:prisma'], ['SQL', 'lucide:database']] },
   { name: 'AI & Automation', icon: 'lucide:sparkles', skills: [['AI Integrations', 'lucide:sparkles'], ['n8n', 'si:n8n'], ['Workflow Automation', 'lucide:workflow']] },
   { name: 'Tools & DevOps', icon: 'lucide:wrench', skills: [['Git', 'si:git'], ['GitHub', 'si:github'], ['Docker', 'si:docker'], ['Postman', 'si:postman']] },
@@ -188,7 +169,7 @@ export async function seedContent() {
       data: {
         company: 'ScaleUp CFO',
         companyUrl: 'https://scaleupcfo.in',
-        role: 'Full Stack Developer / GTM Engineer',
+        role: 'Full Stack Developer / AI Automation Engineer',
         employmentType: 'Freelance',
         durationLabel: '6 months',
         summary:

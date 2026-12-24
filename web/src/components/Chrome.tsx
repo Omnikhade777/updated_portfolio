@@ -211,7 +211,21 @@ export function Announcement({ a }: { a: NonNullable<Portfolio['announcement']> 
 }
 
 /* ---------------------------------------------------------------- navigation */
-export function Nav({ d, links, hasBanner }: { d: Portfolio; links: { label: string; href: string; external: boolean }[]; hasBanner: boolean }) {
+/** Monogram + name + one short descriptor taken from the profile title. All text comes from the CMS. */
+function Wordmark({ d }: { d: Portfolio }) {
+  const name = d.site.logoText || d.profile?.fullName || '';
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
+  const parts = (d.profile?.title ?? '').split('|').map((s) => s.trim()).filter(Boolean);
+  const role = parts[1] ?? parts[0] ?? '';
+  return (
+    <>
+      <span className="wm-badge" aria-hidden="true">{initials}</span>
+      <span className="wm-text"><b>{name}</b>{role && <small>{role}</small>}</span>
+    </>
+  );
+}
+
+export function Nav({ d, links, hasBanner, cta: ctaOverride, homeHref = '#top' }: { d: Portfolio; links: { label: string; href: string; external: boolean }[]; hasBanner: boolean; cta?: { label: string; href: string } | null; homeHref?: string }) {
   const { theme, toggle } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -249,7 +263,7 @@ export function Nav({ d, links, hasBanner }: { d: Portfolio; links: { label: str
   }, [anchors]);
 
   const showTheme = d.navigation.showThemeToggle;
-  const cta = d.navigation.cta;
+  const cta = ctaOverride === undefined ? d.navigation.cta : ctaOverride;
   const click = () => setOpen(false);
 
   return (
@@ -257,8 +271,8 @@ export function Nav({ d, links, hasBanner }: { d: Portfolio; links: { label: str
       <div className="prog" ref={prog} />
       <nav className={`nav${scrolled ? ' sc' : ''}${hasBanner ? ' withann' : ''}`} aria-label="Main">
         <div className="wrap">
-          <a className="logo mag" href="#top" aria-label="Back to top">
-            {d.site.logo ? <img src={d.site.logo.url} alt={d.site.logo.alt || d.site.logoText} height={28} style={{ height: 28, width: 'auto' }} /> : d.site.logoText}
+          <a className="logo mag" href={homeHref} aria-label={`${d.site.logoText}, back to top`}>
+            {d.site.logo ? <img src={d.site.logo.url} alt={d.site.logo.alt || d.site.logoText} height={28} style={{ height: 28, width: 'auto' }} /> : <Wordmark d={d} />}
           </a>
           <div className="nav-l">
             {links.map((l) => (
