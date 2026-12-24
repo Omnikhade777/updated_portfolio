@@ -203,11 +203,11 @@ export const COLLECTION_DEFS: CDef[] = [
       { key: 'skillIds', label: 'Technologies', type: 'skills' }, ...common,
     ] },
   { path: 'skill-categories', label: 'Skill categories', singular: 'category', reorder: true, cols: [{ label: 'Name', get: (r) => r.name }, { label: 'Skills', get: (r) => String(r.skillCount ?? 0) }],
-    fields: [{ key: 'name', label: 'Name', type: 'text', max: 80 }, { key: 'slug', label: 'Slug', type: 'text', half: true }, { key: 'iconKey', label: 'Icon key', type: 'text', half: true, hint: 'e.g. lucide:server or si:react' }, ...common] },
+    fields: [{ key: 'name', label: 'Name', type: 'text', max: 80 }, { key: 'slug', label: 'Slug', type: 'text', half: true }, { key: 'iconKey', label: 'Icon key', type: 'icon', half: true }, ...common] },
   { path: 'skills', label: 'Skills', singular: 'skill', reorder: true, search: true, cols: [{ label: 'Name', get: (r) => r.name }, { label: 'Icon', get: (r) => r.iconKey ?? '' }],
     fields: [
       { key: 'name', label: 'Name', type: 'text', half: true, max: 80 }, { key: 'categoryId', label: 'Category', type: 'category', half: true },
-      { key: 'iconKey', label: 'Icon key', type: 'text', half: true, hint: 'si:react, si:nodedotjs, lucide:server… Empty shows initials.' },
+      { key: 'iconKey', label: 'Icon key', type: 'icon', half: true },
       { key: 'proficiency', label: 'Proficiency (0-100, optional)', type: 'num', half: true },
       { key: 'iconMediaId', label: 'Custom icon image', type: 'media', purpose: 'ICON' }, ...common,
     ] },
@@ -227,12 +227,12 @@ export const COLLECTION_DEFS: CDef[] = [
   { path: 'services', label: 'Services', singular: 'service', reorder: true, cols: [{ label: 'Title', get: (r) => r.title }],
     fields: [
       { key: 'title', label: 'Title', type: 'text' }, { key: 'description', label: 'Description', type: 'rich', max: 2000 },
-      { key: 'iconKey', label: 'Icon key', type: 'text', half: true, hint: 'e.g. lucide:globe' },
+      { key: 'iconKey', label: 'Icon key', type: 'icon', half: true },
       { key: 'ctaLabel', label: 'Button text', type: 'text', half: true }, { key: 'ctaUrl', label: 'Button link', type: 'text' },
       { key: 'skillIds', label: 'Related technologies', type: 'skills' }, ...common,
     ] },
   { path: 'process-steps', label: 'Process steps', singular: 'step', reorder: true, cols: [{ label: 'Title', get: (r) => r.title }],
-    fields: [{ key: 'title', label: 'Title', type: 'text' }, { key: 'description', label: 'Description', type: 'rich', max: 1500 }, { key: 'iconKey', label: 'Icon key', type: 'text' }, ...common] },
+    fields: [{ key: 'title', label: 'Title', type: 'text' }, { key: 'description', label: 'Description', type: 'rich', max: 1500 }, { key: 'iconKey', label: 'Icon key', type: 'icon' }, ...common] },
   { path: 'testimonials', label: 'Testimonials', singular: 'testimonial', reorder: true, cols: [{ label: 'Author', get: (r) => r.authorName }, { label: 'Company', get: (r) => r.company ?? '' }],
     fields: [
       { key: 'authorName', label: 'Author', type: 'text', half: true }, { key: 'authorRole', label: 'Role', type: 'text', half: true }, { key: 'company', label: 'Company', type: 'text' },
@@ -241,7 +241,7 @@ export const COLLECTION_DEFS: CDef[] = [
   { path: 'social-links', label: 'Social links', singular: 'link', reorder: true, cols: [{ label: 'Label', get: (r) => r.label }, { label: 'URL', get: (r) => r.url }],
     fields: [
       { key: 'platform', label: 'Platform', type: 'text', half: true, hint: 'github, linkedin, leetcode, email…' }, { key: 'label', label: 'Label', type: 'text', half: true },
-      { key: 'url', label: 'URL', type: 'text', hint: 'https://…, mailto: or tel:' }, { key: 'iconKey', label: 'Icon key', type: 'text', half: true, hint: 'e.g. si:github' },
+      { key: 'url', label: 'URL', type: 'text', hint: 'https://…, mailto: or tel:' }, { key: 'iconKey', label: 'Icon key', type: 'icon', half: true },
       { key: 'trackKey', label: 'Count clicks as', type: 'select', half: true, options: [['', 'Not tracked'], ['github', 'GitHub click'], ['linkedin', 'LinkedIn click'], ['email', 'Email click']] },
       ...common,
     ] },

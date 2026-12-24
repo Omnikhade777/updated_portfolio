@@ -325,3 +325,70 @@ export function SkillsField({ label, hint, value, onChange }: { label: string; h
 
 export const fmtDate = (s?: string | null) => (s ? new Date(s).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 export const fmtSize = (n: number) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+
+/* ---------- rich text with a small toolbar ---------- */
+export function RichArea({ label, hint, value, onChange, rows = 5, max }: { label?: string; hint?: string; value: any; onChange: (v: string) => void; rows?: number; max?: number }) {
+  const id = useId();
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const v: string = value ?? '';
+  const edit = (fn: (sel: string) => { text: string; select?: [number, number] }) => {
+    const el = ref.current; if (!el) return;
+    const a = el.selectionStart, b = el.selectionEnd;
+    const r = fn(v.slice(a, b));
+    const next = v.slice(0, a) + r.text + v.slice(b);
+    onChange(next);
+    requestAnimationFrame(() => { el.focus(); const [s, e] = r.select ?? [r.text.length, r.text.length]; el.setSelectionRange(a + s, a + e); });
+  };
+  const wrap = (open: string, close: string, ph: string) => () => edit((s) => { const t = s || ph; return { text: open + t + close, select: [open.length, open.length + t.length] }; });
+  const link = () => edit((s) => { const t = s || 'link text'; return { text: `<a href="https://">${t}</a>`, select: [9, 17] }; });
+  const list = () => edit((s) => { const items = (s || 'Item').split('\n').filter(Boolean).map((x) => `<li>${x}</li>`).join(''); return { text: `<ul>${items}</ul>` }; });
+  return (
+    <Field label={label} hint={hint ?? 'Select text, then use a button. Plain text works too; the server removes anything unsafe.'} id={id}>
+      <div className="row" style={{ gap: 4 }} role="toolbar" aria-label="Formatting">
+        <button type="button" className="btn sm" onClick={wrap('<strong>', '</strong>', 'bold')} aria-label="Bold"><b>B</b></button>
+        <button type="button" className="btn sm" onClick={wrap('<em>', '</em>', 'italic')} aria-label="Italic"><i>I</i></button>
+        <button type="button" className="btn sm" onClick={wrap('<code>', '</code>', 'code')} aria-label="Code">{'</>'}</button>
+        <button type="button" className="btn sm" onClick={link}>Link</button>
+        <button type="button" className="btn sm" onClick={list}>• List</button>
+        <button type="button" className="btn sm" onClick={wrap('<p>', '</p>', 'Paragraph')}>¶</button>
+        <button type="button" className="btn sm" onClick={() => edit(() => ({ text: '<br>' }))}>↵ Break</button>
+      </div>
+      <textarea id={id} ref={ref} className="mono" rows={rows} value={v} maxLength={max} onChange={(e) => onChange(e.target.value)} />
+      {max && v.length > max * 0.8 && <span className="hint">{v.length}/{max}</span>}
+    </Field>
+  );
+}
+
+/* ---------- icon picker ---------- */
+import { IconPreview, LUCIDE_KEYS, SI_KEYS, siTitle } from './icons';
+export function IconField({ label, hint, value, onChange }: { label: string; hint?: string; value: string | null | undefined; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const id = useId();
+  const all = [...SI_KEYS, ...LUCIDE_KEYS].filter((k) => !q || k.toLowerCase().includes(q.toLowerCase()) || siTitle(k).toLowerCase().includes(q.toLowerCase()));
+  return (
+    <Field label={label} hint={hint ?? 'Pick from the list, or type a key like si:react or lucide:server. Empty shows the first letters.'} id={id}>
+      <div className="row">
+        <span style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', border: '1px solid var(--line)', borderRadius: 8, background: 'var(--panel2)' }}><IconPreview iconKey={value} /></span>
+        <input id={id} type="text" value={value ?? ''} onChange={(e) => onChange(e.target.value)} style={{ flex: 1, minWidth: 140, background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 8, padding: '8px 10px' }} />
+        <button type="button" className="btn" onClick={() => setOpen(true)}>Browse</button>
+        {value && <button type="button" className="btn sm" onClick={() => onChange('')}>Clear</button>}
+      </div>
+      {open && (
+        <Modal title="Choose an icon" onClose={() => setOpen(false)}>
+          <div className="tools"><input autoFocus placeholder="Search icons (react, database, server…)" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search icons" style={{ maxWidth: 360, background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 8, padding: '8px 10px' }} /></div>
+          {all.length === 0 ? <div className="empty">No icon matches. You can still type any key above, or upload a custom image on skills.</div> : (
+            <div className="mgrid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(104px,1fr))' }}>
+              {all.map((k) => (
+                <button type="button" key={k} className={'mcard' + (k === value ? ' sel' : '')} onClick={() => { onChange(k); setOpen(false); setQ(''); }} style={{ padding: '10px 6px', textAlign: 'center' }}>
+                  <div style={{ display: 'grid', placeItems: 'center', height: 30 }}><IconPreview iconKey={k} size={26} /></div>
+                  <div className="mi" title={k}>{siTitle(k)}</div>
+                </button>
+              ))}
+            </div>
+          )}
+        </Modal>
+      )}
+    </Field>
+  );
+}

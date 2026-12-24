@@ -1,0 +1,51 @@
+# Render blueprint: API + PostgreSQL. The two static sites (web/, admin/) are created as Static Sites in the dashboard
+# (see docs/DEPLOYMENT.md) because their API URL is baked in at build time.
+databases:
+  - name: om-portfolio-db
+    plan: free
+    databaseName: om_portfolio
+services:
+  - type: web
+    name: om-portfolio-api
+    runtime: docker
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: om-portfolio-db, property: connectionString }
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: API_PUBLIC_URL        # set to your real URL after the first deploy, e.g. https://om-portfolio-api.onrender.com
+        sync: false
+      - key: CORS_ORIGINS          # your two site URLs, comma separated
+        sync: false
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: STORAGE_DRIVER
+        value: s3
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_TO
+        sync: false

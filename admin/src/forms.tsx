@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { AreaIn, Group, MediaField, MediaMulti, NumIn, SelectIn, SkillsField, StringList, Switch, TextIn, useSkills } from './ui';
+import { AreaIn, Group, IconField, MediaField, MediaMulti, NumIn, RichArea, SelectIn, SkillsField, StringList, Switch, TextIn, useSkills } from './ui';
 
 export type F = {
   key: string;
   label: string;
-  type: 'text' | 'email' | 'url' | 'area' | 'rich' | 'num' | 'bool' | 'select' | 'list' | 'listarea' | 'media' | 'pdf' | 'medias' | 'skills' | 'group' | 'rows' | 'category';
+  type: 'text' | 'email' | 'url' | 'area' | 'rich' | 'num' | 'bool' | 'select' | 'list' | 'listarea' | 'media' | 'pdf' | 'medias' | 'skills' | 'group' | 'rows' | 'category' | 'icon';
   hint?: string;
   max?: number;
   placeholder?: string;
@@ -54,7 +54,8 @@ function renderField(f: F, v: any, set: (v: any) => void, parent: any): ReactNod
     case 'text': case 'email': case 'url':
       return <TextIn label={f.label} hint={f.hint} value={v} onChange={set} type={f.type === 'text' ? 'text' : f.type} placeholder={f.placeholder} max={f.max} />;
     case 'area': return <AreaIn label={f.label} hint={f.hint} value={v} onChange={set} rows={3} max={f.max} />;
-    case 'rich': return <AreaIn label={f.label} hint={f.hint ?? 'Plain text. Basic tags allowed: <b> <i> <a href> <ul><li> <br>. Blank line between paragraphs is not needed; use <p> or <br>.'} value={v} onChange={set} rows={5} max={f.max} mono />;
+    case 'rich': return <RichArea label={f.label} hint={f.hint} value={v} onChange={set} max={f.max} />;
+    case 'icon': return <IconField label={f.label} hint={f.hint} value={v} onChange={set} />;
     case 'num': return <NumIn label={f.label} hint={f.hint} value={v} onChange={set} min={0} max={100} />;
     case 'bool': return <Switch label={f.label} hint={f.hint} value={!!v} onChange={set} />;
     case 'select': return <SelectIn label={f.label} hint={f.hint} value={v} onChange={set} options={f.options!} />;
