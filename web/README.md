@@ -22,3 +22,6 @@ npm run build            # static files in dist/
 - Meta tags, Open Graph and JSON-LD are applied in the browser. Search engines that run JavaScript will see them. Link-preview bots (WhatsApp, LinkedIn) that do not run JavaScript will not; pre-rendering or a small edge function is a later improvement.
 - Three.js loads lazily after first paint (separate chunk) and is skipped when the starfield is disabled or reduced motion is requested.
 - Fonts come from Google Fonts with system fallbacks.
+
+## Pages
+Hash routes keep hosting simple (no rewrite rules): `#/experience` (timeline page), `#/case-studies` (all) and `#/case-studies/<slug>` (one). On the home page the experience section is only the scroll-drawn path, which links to `#/experience`. Experience entries have a **Type** (professional or academic) and an optional **Case study button** that appears inside their card, both set in the dashboard.

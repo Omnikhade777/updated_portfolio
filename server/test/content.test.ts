@@ -17,7 +17,10 @@ describe('seed data', () => {
   it('seeds Om\'s content; placeholder projects are drafts and not public', async () => {
     const p = await portfolio();
     expect(p.profile.fullName).toBe('Om Nikhade');
-    expect(p.experiences[0].company).toBe('ScaleUp CFO');
+    expect(p.experiences.map((e: any) => [e.kind, e.durationLabel])).toEqual([['academic', '2 Years'], ['professional', '6 Months']]);
+    expect(p.experiences[1].company).toBe('ScaleUp CFO');
+    expect(p.experiences[1].caseStudy).toMatchObject({ slug: 'cfo-intent-radar', title: 'CFO Intent Radar' });
+    expect(p.experiences[0].caseStudy).toBeNull();
     expect(p.caseStudies[0].title).toBe('CFO Intent Radar');
     expect(p.skillCategories.map((x: any) => x.name)).toEqual(['Frontend', 'Backend', 'Database', 'AI & Automation', 'Tools & DevOps']);
     expect(p.services).toHaveLength(6);
@@ -147,10 +150,21 @@ describe('confidentiality', () => {
     expect(p.thumbnail.url).toMatch(/\/media\//);
   });
 
+  it('an experience only links to a case study while that case study is public', async () => {
+    const cs = (await c.get('/api/admin/case-studies')).body.items.find((x: any) => x.slug === 'cfo-intent-radar');
+    expect((await portfolio()).experiences[1].caseStudy?.slug).toBe('cfo-intent-radar');
+    await c.post(`/api/admin/case-studies/${cs.id}/unpublish`);
+    expect((await portfolio()).experiences[1].caseStudy).toBeNull();
+    await c.post(`/api/admin/case-studies/${cs.id}/publish`);
+    expect((await portfolio()).experiences[1].caseStudy?.slug).toBe('cfo-intent-radar');
+    const bad = await c.put(`/api/admin/experiences/${(await portfolio()).experiences[0].id}`).send({ caseStudyId: 'nope' });
+    expect(bad.status).toBe(400);
+  });
+
   it('the experience and case study seeded as confidential expose only sanitized fields', async () => {
     const p = await portfolio();
-    expect(p.experiences[0].isConfidential).toBe(true);
-    expect(p.experiences[0].companyUrl).toBeNull();
+    expect(p.experiences[1].isConfidential).toBe(true);
+    expect(p.experiences[1].companyUrl).toBeNull();
     expect(p.caseStudies[0].cover).toBeNull();
     expect(p.caseStudies[0].gallery).toEqual([]);
     expect(p.caseStudies[0].confidentialNote).toBeTruthy();

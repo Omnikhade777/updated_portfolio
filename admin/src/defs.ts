@@ -171,12 +171,14 @@ export interface CDef { path: string; label: string; singular: string; fields: F
 export const COLLECTION_DEFS: CDef[] = [
   { path: 'experiences', label: 'Experience', singular: 'experience', reorder: true, search: true, cols: [{ label: 'Company', get: (r) => r.company }, { label: 'Role', get: (r) => r.role }],
     fields: [
-      { key: 'company', label: 'Company', type: 'text', half: true }, { key: 'role', label: 'Role', type: 'text', half: true },
+      { key: 'company', label: 'Company or title line', type: 'text', half: true }, { key: 'role', label: 'Role', type: 'text', half: true },
       { key: 'companyUrl', label: 'Company website', type: 'url', half: true }, { key: 'employmentType', label: 'Employment type', type: 'text', half: true, hint: 'Freelance, Full-time, Internship…' },
       { key: 'location', label: 'Location', type: 'text', half: true }, { key: 'durationLabel', label: 'Duration label', type: 'text', half: true, hint: 'e.g. 6 months' },
       { key: 'startDate', label: 'Start', type: 'text', half: true, hint: 'e.g. Jun 2025' }, { key: 'endDate', label: 'End', type: 'text', half: true },
       { key: 'isCurrent', label: 'Current position', type: 'bool' },
       { key: 'summary', label: 'Summary', type: 'rich', max: 3000 }, { key: 'responsibilities', label: 'Responsibilities', type: 'listarea', max: 25 },
+      { key: 'kind', label: 'Type', type: 'select', half: true, init: 'professional', options: [['professional', 'Professional work'], ['academic', 'Academic / project-based']], hint: 'Academic entries get their own look on the Experience page.' },
+      { key: 'caseStudyId', label: 'Case study button', type: 'casestudy', half: true, hint: 'Shows a “View case study” button inside the card. Only appears once that case study is published.' },
       ...conf, { key: 'skillIds', label: 'Technologies used', type: 'skills' }, ...common,
     ] },
   { path: 'case-studies', label: 'Case studies', singular: 'case study', reorder: true, search: true, cols: [{ label: 'Title', get: (r) => r.title }],

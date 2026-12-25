@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { prefersReducedMotion, useReveal } from '../lib/hooks';
 import type { Experience as Exp, Portfolio, Section as Sec } from '../types';
-import { Rich, Section, SectionHead, Tags, extProps } from './common';
+import { Briefcase, GraduationCap } from 'lucide-react';
+import { Arrow, Rich, Section, SectionHead, Tags, extProps } from './common';
 
 const when = (e: Exp) => e.durationLabel || [e.startDate, e.isCurrent ? 'Present' : e.endDate].filter(Boolean).join(' – ') || e.employmentType;
 
@@ -62,51 +63,89 @@ function Curve({ items, pathD }: { items: Exp[]; pathD: string }) {
         <path className="cprog" ref={prog} d={pathD} style={len.current ? undefined : { strokeDasharray: 99999, strokeDashoffset: 99999 }} />
         <circle className="chead" ref={head} r="7" cx="70" cy="190" opacity="0" />
       </svg>
-      {marks.map((m, i) => {
-        const e = items[i]!;
-        return (
-          <div key={e.id} className={`m${m.x > 600 ? ' r' : ''}${p >= m.f ? ' in' : ''}`} style={{ left: `${(m.x / 1200) * 100}%`, top: `${(m.y / 820) * 100}%` }}>
-            <i className="pt" /><i className="stem" />
-            <div className="txt">
-              <h3>{e.role}</h3>
-              <p className="mono" style={{ marginTop: '.2rem' }}>{e.company} · {when(e)}</p>
-            </div>
-          </div>
-        );
-      })}
+      {marks.map((m, i) => (
+        <div key={items[i]!.id} className={`m${p >= m.f ? ' in' : ''}`} style={{ left: `${(m.x / 1200) * 100}%`, top: `${(m.y / 820) * 100}%` }}>
+          <i className="pt" />
+        </div>
+      ))}
     </div>
   );
 }
 
 const CURVE_D = 'M70 190 C420 200 760 230 1000 310 C1140 360 1170 480 1090 570 C1000 660 640 700 320 770';
 
+/** Home page: only the scroll-drawn path. It is a link to the dedicated Experience page; no experience details are shown here. */
 export function Experience({ d, sec }: { d: Portfolio; sec: Sec }) {
-  const listRef = useReveal<HTMLDivElement>();
   if (!d.experiences.length) return null;
   return (
     <Section id={sec.key}>
       <SectionHead title={sec.title} subtitle={sec.subtitle ?? 'Scroll to draw the path.'} />
-      <Curve items={d.experiences} pathD={CURVE_D} />
-      <ul className="vtl">
-        {d.experiences.map((e) => (
-          <li key={e.id}><h3>{e.role}</h3><p>{e.company} · {when(e)}</p></li>
-        ))}
-      </ul>
-      <div className="expl rv" ref={listRef}>
-        {d.experiences.map((e) => (
-          <article className="glass expc" key={e.id}>
-            <header>
-              <p className="mono">{e.employmentType}{e.location ? ` · ${e.location}` : ''} · {when(e)}</p>
-              <h3>{e.role}</h3>
-              <p className="co">{e.companyUrl ? <a href={e.companyUrl} {...extProps(e.companyUrl)}>{e.company}</a> : e.company}</p>
-            </header>
-            <Rich html={e.summary} />
-            {e.responsibilities.length > 0 && <ul className="bul">{e.responsibilities.map((r) => <li key={r}>{r}</li>)}</ul>}
+      <a className="curvelink" href="#/experience" aria-label={`${sec.title}: open the experience page`}>
+        <Curve items={d.experiences} pathD={CURVE_D} />
+        <span className="curvecta"><span>View my experience</span><Arrow /></span>
+      </a>
+    </Section>
+  );
+}
+
+const KEY_RE = /^([^:]{2,48}):\s+(.+)$/;
+function Point({ text }: { text: string }) {
+  const m = KEY_RE.exec(text);
+  return <li>{m ? <><b>{m[1]}</b> {m[2]}</> : text}</li>;
+}
+
+function ExperienceCard({ e, idx }: { e: Exp; idx: number }) {
+  const ref = useReveal<HTMLLIElement>();
+  const academic = e.kind === 'academic';
+  return (
+    <li className={`tl-item ${academic ? 'acad' : 'pro'} rv`} ref={ref} style={{ transitionDelay: `${idx * 60}ms` }}>
+      <span className="tl-node" aria-hidden="true">{academic ? <GraduationCap size={18} strokeWidth={1.8} /> : <Briefcase size={18} strokeWidth={1.8} />}</span>
+      <article className="glass tl-card">
+        <header>
+          <div className="tl-top">
+            <span className="tl-dur">{when(e)}</span>
+            <span className="tl-cat">{e.employmentType}</span>
+          </div>
+          <h2 className="tl-title">{e.role}</h2>
+          <p className="co">{e.companyUrl ? <a href={e.companyUrl} {...extProps(e.companyUrl)}>{e.company}</a> : e.company}{e.location ? ` · ${e.location}` : ''}</p>
+        </header>
+        <Rich html={e.summary} />
+        {e.responsibilities.length > 0 && (
+          <>
+            <h3 className="mini">{academic ? 'Key areas of development' : 'Responsibilities & contributions'}</h3>
+            <ul className={`bul tl-list${academic ? ' keyed' : ''}`}>{e.responsibilities.map((r) => <Point key={r} text={r} />)}</ul>
+          </>
+        )}
+        {e.skills.length > 0 && (
+          <>
+            <h3 className="mini">{academic ? 'Technologies' : 'Technology stack'}</h3>
             <Tags items={e.skills} />
-            {e.isConfidential && <p className="confnote">{e.confidentialNote || 'Some details are confidential and intentionally left out.'}</p>}
-          </article>
-        ))}
-      </div>
+          </>
+        )}
+        {e.caseStudy && (
+          <div className="tl-project">
+            <p className="mono">Project</p>
+            <h3>{e.caseStudy.title}</h3>
+            {e.caseStudy.tagline && <p>{e.caseStudy.tagline}</p>}
+            <a className="btn mag" href={`#/case-studies/${e.caseStudy.slug}`}>View Case Study <Arrow /></a>
+          </div>
+        )}
+        {e.isConfidential && <p className="confnote">{e.confidentialNote || 'Some details are confidential and intentionally left out.'}</p>}
+      </article>
+    </li>
+  );
+}
+
+export function ExperiencePage({ d, sec }: { d: Portfolio; sec?: Sec }) {
+  return (
+    <Section id="experience-page" first>
+      <div style={{ marginBottom: '1.4rem' }}><a className="btn ghost mag" href="#/"><span aria-hidden="true">←</span> Back to portfolio</a></div>
+      <SectionHead title="Experience" subtitle="From project-based learning to professional work." />
+      {d.experiences.length === 0 ? <p className="sub">No experience is published yet.</p> : (
+        <ol className="tl">
+          {d.experiences.map((e, i) => <ExperienceCard key={e.id} e={e} idx={i} />)}
+        </ol>
+      )}
     </Section>
   );
 }

@@ -58,13 +58,15 @@ export function CaseStudies({ d, sec }: { d: Portfolio; sec: Sec }) {
   );
 }
 
-export function CaseStudyPage({ d, sec }: { d: Portfolio; sec?: Sec }) {
+export function CaseStudyPage({ d, sec, slug }: { d: Portfolio; sec?: Sec; slug?: string }) {
+  const list = slug ? d.caseStudies.filter((c) => c.slug === slug) : d.caseStudies;
+  const back = slug ? { href: '#/experience', label: 'Back to experience' } : { href: '#/', label: 'Back to portfolio' };
   return (
     <Section id="case-studies" first>
-      <div style={{ marginBottom: '1.4rem' }}><a className="btn ghost mag" href="#/"><span aria-hidden="true">←</span> Back to portfolio</a></div>
-      <SectionHead title={sec?.title ?? 'Case Study'} subtitle={sec?.subtitle} />
-      {d.caseStudies.length === 0 && <p className="sub">No case studies are published yet.</p>}
-      {d.caseStudies.map((c) => <CaseStudyCard key={c.id} c={c} />)}
+      <div style={{ marginBottom: '1.4rem' }}><a className="btn ghost mag" href={back.href}><span aria-hidden="true">←</span> {back.label}</a></div>
+      {!slug && <SectionHead title={sec?.title ?? 'Case Study'} subtitle={sec?.subtitle} />}
+      {list.length === 0 && <p className="sub">{slug ? 'This case study is not available.' : 'No case studies are published yet.'}</p>}
+      {list.map((c) => <CaseStudyCard key={c.id} c={c} />)}
     </Section>
   );
 }

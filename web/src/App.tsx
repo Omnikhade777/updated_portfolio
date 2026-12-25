@@ -4,7 +4,7 @@ import { Achievements, Education } from './components/Credentials';
 import { Announcement, Cursor, Footer, FloatingWhatsapp, Nav, StarField } from './components/Chrome';
 import { CaseStudies, CaseStudyPage, Process, Services, Testimonials } from './components/Content';
 import { Contact } from './components/Contact';
-import { Experience } from './components/Experience';
+import { Experience, ExperiencePage } from './components/Experience';
 import { Hero } from './components/Hero';
 import { Projects } from './components/Projects';
 import { Skills } from './components/Skills';
@@ -70,6 +70,8 @@ export default function App() {
   }, [d, visible]);
 
   const onCase = route.startsWith('/case-studies');
+  const onExp = route === '/experience';
+  const caseSlug = route.startsWith('/case-studies/') ? decodeURIComponent(route.slice('/case-studies/'.length)) : undefined;
   if (state.status === 'loading') return <div className="boot" role="status" aria-live="polite"><span className="bootdot" /> Loading…</div>;
   if (state.status === 'error' || !d) {
     return (
@@ -86,10 +88,10 @@ export default function App() {
       <Cursor enabled={d.features.customCursor} />
       {PREVIEW && <div className="previewbar">Preview mode: unpublished drafts are visible here.</div>}
       {d.announcement && <Announcement a={d.announcement} />}
-      {onCase ? (
+      {onCase || onExp ? (
         <>
           <Nav d={d} links={[{ label: 'Portfolio', href: '#/', external: false }]} cta={null} homeHref="#/" hasBanner={!!d.announcement} />
-          <main><CaseStudyPage d={d} sec={d.sections.find((s) => s.key === 'caseStudies')} /></main>
+          <main>{onExp ? <ExperiencePage d={d} sec={d.sections.find((s) => s.key === 'experience')} /> : <CaseStudyPage d={d} sec={d.sections.find((s) => s.key === 'caseStudies')} slug={caseSlug} />}</main>
         </>
       ) : (
         <>

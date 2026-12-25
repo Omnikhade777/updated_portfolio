@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { get } from './api';
 import { AreaIn, Group, IconField, MediaField, MediaMulti, NumIn, RichArea, SelectIn, SkillsField, StringList, Switch, TextIn, useSkills } from './ui';
 
 export type F = {
   key: string;
   label: string;
-  type: 'text' | 'email' | 'url' | 'area' | 'rich' | 'num' | 'bool' | 'select' | 'list' | 'listarea' | 'media' | 'pdf' | 'medias' | 'skills' | 'group' | 'rows' | 'category' | 'icon';
+  type: 'text' | 'email' | 'url' | 'area' | 'rich' | 'num' | 'bool' | 'select' | 'list' | 'listarea' | 'media' | 'pdf' | 'medias' | 'skills' | 'group' | 'rows' | 'category' | 'icon' | 'casestudy';
   hint?: string;
   max?: number;
   placeholder?: string;
@@ -65,6 +66,7 @@ function renderField(f: F, v: any, set: (v: any) => void, parent: any): ReactNod
     case 'pdf': return <MediaField label={f.label} hint={f.hint} value={v} onChange={set} purpose={f.purpose} kind="pdf" />;
     case 'medias': return <MediaMulti label={f.label} hint={f.hint} value={v} onChange={set} />;
     case 'skills': return <SkillsField label={f.label} hint={f.hint} value={v} onChange={set} />;
+    case 'casestudy': return <CaseStudySelect label={f.label} hint={f.hint} value={v} onChange={set} />;
     case 'category': return <CategorySelect label={f.label} value={v} onChange={set} />;
     case 'group': return <Group title={f.label}><FieldsForm fields={f.fields!} value={v ?? emptyFor(f.fields!)} onChange={set} /></Group>;
     case 'rows': {
@@ -98,4 +100,10 @@ function renderField(f: F, v: any, set: (v: any) => void, parent: any): ReactNod
 function CategorySelect({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const d = useSkills();
   return <SelectIn label={label} value={value ?? ''} onChange={onChange} options={[['', d ? 'Choose a category…' : 'Loading…'], ...((d?.cats ?? []).map((c) => [c.id, c.name] as [string, string]))]} />;
+}
+
+function CaseStudySelect({ label, hint, value, onChange }: { label: string; hint?: string; value: string | null; onChange: (v: string | null) => void }) {
+  const [items, setItems] = useState<{ id: string; title: string; status: string }[] | null>(null);
+  useEffect(() => { get<{ items: any[] }>('/case-studies?pageSize=100').then((r) => setItems(r.items)).catch(() => setItems([])); }, []);
+  return <SelectIn label={label} hint={hint} value={value ?? ''} onChange={(v) => onChange(v || null)} options={[['', items ? 'None' : 'Loading…'], ...((items ?? []).map((c) => [c.id, c.title + (c.status === 'PUBLISHED' ? '' : ' (draft)')] as [string, string]))]} />;
 }

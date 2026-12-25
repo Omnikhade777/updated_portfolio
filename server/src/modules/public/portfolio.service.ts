@@ -240,6 +240,12 @@ export async function buildPortfolio(preview = false) {
       responsibilities: e.responsibilities,
       isConfidential: e.isConfidential,
       confidentialNote: e.isConfidential ? e.confidentialNote : null,
+      kind: e.kind === 'academic' ? 'academic' : 'professional',
+      // Only a case study that is itself public can be linked from the public site.
+      caseStudy: (() => {
+        const c = e.caseStudyId ? caseStudies.find((x) => x.id === e.caseStudyId) : undefined;
+        return c ? { slug: c.slug, title: c.title, tagline: c.tagline } : null;
+      })(),
       skills: skillsOf(e.skills as any),
     })),
     caseStudies: caseStudies.map((c) => ({

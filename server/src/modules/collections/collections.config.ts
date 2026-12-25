@@ -68,6 +68,8 @@ export const COLLECTIONS: CollectionDef[] = [
       responsibilities: opt(stringList(25, 500)),
       isConfidential: opt(z.boolean()),
       confidentialNote: opt(optText(400)),
+      kind: opt(z.enum(['professional', 'academic'])),
+      caseStudyId: opt(mediaId),
       skillIds: opt(idList),
       ...common,
     }),

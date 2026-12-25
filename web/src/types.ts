@@ -35,6 +35,7 @@ export interface Experience {
   id: string; company: string; companyUrl: string | null; role: string; employmentType: string; location: string | null;
   startDate: string | null; endDate: string | null; durationLabel: string | null; isCurrent: boolean; summary: string;
   responsibilities: string[]; isConfidential: boolean; confidentialNote: string | null; skills: Skill[];
+  kind: 'professional' | 'academic'; caseStudy: { slug: string; title: string; tagline: string } | null;
 }
 export interface CaseStudy {
   id: string; slug: string; title: string; tagline: string; overview: string; problem: string; solution: string;

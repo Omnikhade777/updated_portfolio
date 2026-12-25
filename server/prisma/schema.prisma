@@ -201,13 +201,18 @@ model Experience {
   responsibilities Json          @default("[]")
   isConfidential   Boolean       @default(false)
   confidentialNote String?
+  /// "professional" (work) or "academic" (study / project-based). Decides the look of the entry on the Experience page.
+  kind             String        @default("professional")
+  /// Optional case study shown as a button inside this experience's card.
+  caseStudyId      String?
   sortOrder        Int           @default(0)
   status           ContentStatus @default(DRAFT)
   isVisible        Boolean       @default(true)
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
-  skills ExperienceSkill[]
+  skills    ExperienceSkill[]
+  caseStudy CaseStudy?        @relation(fields: [caseStudyId], references: [id], onDelete: SetNull)
 
   @@index([status, isVisible, sortOrder])
 }
@@ -236,8 +241,9 @@ model CaseStudy {
   updatedAt        DateTime      @updatedAt
 
   cover  Media?           @relation("CaseCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
-  skills CaseStudySkill[]
-  media  CaseStudyMedia[]
+  skills      CaseStudySkill[]
+  media       CaseStudyMedia[]
+  experiences Experience[]
 
   @@index([status, isVisible, sortOrder])
 }

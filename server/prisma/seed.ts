@@ -165,42 +165,68 @@ export async function seedContent() {
   const link = (names: string[]) => ({ create: ids(names).map((skillId, i) => ({ skillId, sortOrder: i })) });
 
   if ((await prisma.experience.count()) === 0) {
+    // Order matters: study and project-based development first, then the professional engagement.
+    await prisma.experience.create({
+      data: {
+        company: 'Academic & Project-Based Development',
+        role: 'Full Stack Development & Project-Based Learning',
+        employmentType: 'Academic / Project-Based Learning',
+        kind: 'academic',
+        durationLabel: '2 Years',
+        summary:
+          'Two years of continuous learning and practical software development through academic projects, personal projects and hands-on implementation. Focused on understanding software engineering by building working applications and solving real-world problems.',
+        responsibilities: [
+          'Frontend Development: React.js and modern frontend development practices.',
+          'Backend Development: Node.js and Express.js.',
+          'Database Management: PostgreSQL, SQL, database design and query optimization.',
+          'API Development: Designing and implementing RESTful APIs.',
+          'Full-Stack Development: Building complete applications from frontend to backend.',
+          'Software Engineering: Application architecture, code organization and maintainability.',
+          'Problem Solving: Debugging, implementing solutions and handling complex application logic.',
+          'Deployment & Testing: Testing application functionality and deploying projects.',
+        ],
+        isConfidential: false,
+        status: 'PUBLISHED',
+        sortOrder: 0,
+        skills: link(['React.js', 'Node.js', 'Express.js', 'PostgreSQL', 'SQL', 'REST APIs']),
+      },
+    });
     await prisma.experience.create({
       data: {
         company: 'ScaleUp CFO',
         companyUrl: 'https://scaleupcfo.in',
         role: 'Full Stack Developer / AI Automation Engineer',
-        employmentType: 'Freelance',
-        durationLabel: '6 months',
+        employmentType: 'Freelance / Professional Experience',
+        kind: 'professional',
+        durationLabel: '6 Months',
         summary:
-          'Built and maintained production-grade software for a finance-focused company, working closely with product and sales teams to turn business requirements into reliable software.',
+          'Worked on developing and maintaining production-oriented software solutions, focusing on end-to-end application development, backend systems, frontend interfaces and AI-driven automation workflows.',
         responsibilities: [
-          'Developed complete frontend and backend functionality.',
-          'Built scalable backend APIs and services.',
-          'Worked with React.js, Node.js, PostgreSQL, and Prisma.',
-          'Implemented AI-driven workflows and automation.',
-          'Worked with product and sales teams.',
-          'Translated business requirements into functional software.',
-          'Focused on edge cases, application reliability, and maintainability.',
-          'Maintained the application throughout the six-month engagement.',
+          'Developed interactive frontend dashboards using React.js, TypeScript and Tailwind CSS.',
+          'Designed and implemented backend APIs using Node.js.',
+          'Worked with Prisma ORM and PostgreSQL for database management.',
+          'Implemented AI-powered intent detection and classification workflows.',
+          'Developed automated data processing workflows.',
+          'Collaborated on product requirements and business-oriented features.',
+          'Contributed to end-to-end product development and ongoing maintenance.',
         ],
         isConfidential: true,
         confidentialNote: 'Part of this work was an internal company product, so details are intentionally kept high level.',
         status: 'PUBLISHED',
-        sortOrder: 0,
-        skills: link(['React.js', 'Node.js', 'PostgreSQL', 'Prisma ORM', 'AI Integrations']),
+        sortOrder: 1,
+        skills: link(['React.js', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Prisma ORM', 'PostgreSQL', 'AI Integrations', 'Workflow Automation']),
       },
     });
     console.log('+ experience');
   }
 
   if ((await prisma.caseStudy.count()) === 0) {
-    await prisma.caseStudy.create({
+    const radar = await prisma.caseStudy.create({
       data: {
         slug: 'cfo-intent-radar',
         title: 'CFO Intent Radar',
         tagline:
-          'AI-powered intent detection platform for CFOs and finance teams — surfaces buying intent signals to drive go-to-market decisions.',
+          'An AI-powered intent detection platform designed to help CFOs and finance teams identify potential buying-intent signals from unstructured data.',
         overview:
           'A sanitized overview of an internal product built during my freelance engagement at ScaleUp CFO.',
         problem:
@@ -240,6 +266,7 @@ export async function seedContent() {
         skills: link(['React.js', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Express.js', 'PostgreSQL', 'Prisma ORM', 'AI Integrations']),
       },
     });
+    await prisma.experience.updateMany({ where: { company: 'ScaleUp CFO', caseStudyId: null }, data: { caseStudyId: radar.id } });
     console.log('+ case study');
   }
 

@@ -69,6 +69,10 @@ async function validateRefs(def: CollectionDef, data: Record<string, any>, tx: a
   if (Array.isArray(data.mediaIds)) mids.push(...data.mediaIds);
   await assertMediaExists([...new Set(mids)], tx);
   if (Array.isArray(data.skillIds)) await assertSkillsExist(data.skillIds, tx);
+  if (def.model === 'experience' && data.caseStudyId) {
+    const c = await tx.caseStudy.findUnique({ where: { id: data.caseStudyId } });
+    if (!c) throw badRequest('Unknown caseStudyId');
+  }
   if (def.model === 'skill' && data.categoryId) {
     const c = await tx.skillCategory.findUnique({ where: { id: data.categoryId } });
     if (!c) throw badRequest('Unknown categoryId');
@@ -304,6 +308,7 @@ export async function restoreCollectionItem(def: CollectionDef, entityId: string
   for (const f of def.mediaFields) {
     if (scalar[f] && !(await prisma.media.findUnique({ where: { id: scalar[f] } }))) scalar[f] = null;
   }
+  if (def.model === 'experience' && scalar.caseStudyId && !(await prisma.caseStudy.findUnique({ where: { id: scalar.caseStudyId } }))) scalar.caseStudyId = null;
   for (const rel of def.relations) {
     const table = rel.childKey === 'skillId' ? 'skill' : 'media';
     const existing = await delegate(table).findMany({ where: { id: { in: parsedRel[rel.field] } }, select: { id: true } });
