@@ -70,7 +70,8 @@ export default function App() {
   }, [d, visible]);
 
   const onCase = route.startsWith('/case-studies');
-  const onExp = route === '/experience';
+  const onExp = route === '/experience' || route.startsWith('/experience/');
+  const expId = route.startsWith('/experience/') ? decodeURIComponent(route.slice('/experience/'.length)) : undefined;
   const caseSlug = route.startsWith('/case-studies/') ? decodeURIComponent(route.slice('/case-studies/'.length)) : undefined;
   if (state.status === 'loading') return <div className="boot" role="status" aria-live="polite"><span className="bootdot" /> Loading…</div>;
   if (state.status === 'error' || !d) {
@@ -91,7 +92,7 @@ export default function App() {
       {onCase || onExp ? (
         <>
           <Nav d={d} links={[{ label: 'Portfolio', href: '#/', external: false }]} cta={null} homeHref="#/" hasBanner={!!d.announcement} />
-          <main>{onExp ? <ExperiencePage d={d} sec={d.sections.find((s) => s.key === 'experience')} /> : <CaseStudyPage d={d} sec={d.sections.find((s) => s.key === 'caseStudies')} slug={caseSlug} />}</main>
+          <main>{onExp ? <ExperiencePage d={d} sec={d.sections.find((s) => s.key === 'experience')} focusId={expId} /> : <CaseStudyPage d={d} sec={d.sections.find((s) => s.key === 'caseStudies')} slug={caseSlug} />}</main>
         </>
       ) : (
         <>

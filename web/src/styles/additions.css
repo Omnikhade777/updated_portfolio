@@ -146,15 +146,18 @@
 /* ---- case study link on home */
 .cslink{display:flex;flex-direction:column;align-items:center;text-align:center;padding-block:.5rem}
 
-/* ---- home: experience path is a link */
-.curvelink{position:relative;display:block;max-width:1100px;margin-inline:auto;text-decoration:none;color:inherit;border-radius:24px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.curvelink .curve{transition:filter .4s}
-.curvelink:hover .curve,.curvelink:focus-visible .curve{filter:drop-shadow(0 0 18px var(--glow))}
-.curvecta{position:absolute;left:38%;top:62%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:.55rem;padding:.7rem 1.2rem;border-radius:999px;border:1px solid var(--line);background:var(--glass2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:600 .9rem var(--f-body);white-space:nowrap;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .3s}
-.curvecta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
-.curvelink:hover .curvecta,.curvelink:focus-visible .curvecta{transform:translate(-50%,-50%) scale(1.05);border-color:var(--fg);box-shadow:0 0 32px var(--glow)}
-.curvelink:hover .curvecta svg{transform:translateX(4px)}
-@media (max-width:640px){.curvecta{left:50%;top:62%;padding:.55rem .95rem;font-size:.8rem}}
+/* ---- home: experience markers are links (original path design unchanged) */
+a.m{text-decoration:none;color:inherit;cursor:pointer;display:block}
+.m .hit{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%}
+.m .txt{pointer-events:none}
+.m.in .txt{pointer-events:auto}
+.m .tip{position:absolute;left:50%;top:16px;transform:translate(-50%,6px);white-space:nowrap;padding:.32rem .7rem;border-radius:999px;border:1px solid var(--line);background:var(--glass2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:600 .74rem var(--f-body);color:var(--fg);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 8px 24px -10px rgba(0,0,0,.5);z-index:3}
+.m:hover .tip,.m:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
+.m:hover .pt,.m:focus-visible .pt{box-shadow:0 0 0 8px color-mix(in oklab,var(--fg) 18%,transparent),0 0 26px var(--glow);transform:scale(1.3)}
+.m:hover h3,.m:focus-visible h3{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.vtl a{display:block;text-decoration:none;color:inherit;border-radius:10px}
+.vtl-go{display:inline-block;margin-top:.45rem;font:600 .8rem var(--f-body);color:var(--fg);opacity:.85}
+.vtl a:hover .vtl-go,.vtl a:focus-visible .vtl-go{opacity:1;text-decoration:underline;text-underline-offset:3px}
 
 /* ---- experience page timeline */
 .tl{position:relative;list-style:none;margin:2.2rem auto 0;padding:0 0 0 3.4rem;max-width:880px;display:grid;gap:2.2rem}

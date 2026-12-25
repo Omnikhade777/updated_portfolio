@@ -63,27 +63,49 @@ function Curve({ items, pathD }: { items: Exp[]; pathD: string }) {
         <path className="cprog" ref={prog} d={pathD} style={len.current ? undefined : { strokeDasharray: 99999, strokeDashoffset: 99999 }} />
         <circle className="chead" ref={head} r="7" cx="70" cy="190" opacity="0" />
       </svg>
-      {marks.map((m, i) => (
-        <div key={items[i]!.id} className={`m${p >= m.f ? ' in' : ''}`} style={{ left: `${(m.x / 1200) * 100}%`, top: `${(m.y / 820) * 100}%` }}>
-          <i className="pt" />
-        </div>
-      ))}
+      {marks.map((m, i) => {
+        const e = items[i]!;
+        return (
+          <a
+            key={e.id}
+            href={`#/experience/${e.id}`}
+            className={`m${m.x > 600 ? ' r' : ''}${p >= m.f ? ' in' : ''}`}
+            style={{ left: `${(m.x / 1200) * 100}%`, top: `${(m.y / 820) * 100}%` }}
+            aria-label={`View experience: ${e.role}, ${e.company}, ${when(e)}`}
+          >
+            <i className="hit" /><i className="pt" /><i className="stem" />
+            <span className="tip">View Experience <span aria-hidden="true">→</span></span>
+            <div className="txt">
+              <h3>{e.role}</h3>
+              <p className="mono" style={{ marginTop: '.2rem' }}>{e.company} · {when(e)}</p>
+            </div>
+          </a>
+        );
+      })}
     </div>
   );
 }
 
 const CURVE_D = 'M70 190 C420 200 760 230 1000 310 C1140 360 1170 480 1090 570 C1000 660 640 700 320 770';
 
-/** Home page: only the scroll-drawn path. It is a link to the dedicated Experience page; no experience details are shown here. */
+/** Home page: the scroll-drawn path. Each experience on the path (and in the mobile list) links to the Experience page. */
 export function Experience({ d, sec }: { d: Portfolio; sec: Sec }) {
   if (!d.experiences.length) return null;
   return (
     <Section id={sec.key}>
       <SectionHead title={sec.title} subtitle={sec.subtitle ?? 'Scroll to draw the path.'} />
-      <a className="curvelink" href="#/experience" aria-label={`${sec.title}: open the experience page`}>
-        <Curve items={d.experiences} pathD={CURVE_D} />
-        <span className="curvecta"><span>View my experience</span><Arrow /></span>
-      </a>
+      <Curve items={d.experiences} pathD={CURVE_D} />
+      <ul className="vtl">
+        {d.experiences.map((e) => (
+          <li key={e.id}>
+            <a href={`#/experience/${e.id}`} aria-label={`View experience: ${e.role}, ${e.company}, ${when(e)}`}>
+              <h3>{e.role}</h3>
+              <p>{e.company} · {when(e)}</p>
+              <span className="vtl-go">View Experience <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }
@@ -98,7 +120,7 @@ function ExperienceCard({ e, idx }: { e: Exp; idx: number }) {
   const ref = useReveal<HTMLLIElement>();
   const academic = e.kind === 'academic';
   return (
-    <li className={`tl-item ${academic ? 'acad' : 'pro'} rv`} ref={ref} style={{ transitionDelay: `${idx * 60}ms` }}>
+    <li id={`exp-${e.id}`} className={`tl-item ${academic ? 'acad' : 'pro'} rv`} ref={ref} style={{ transitionDelay: `${idx * 60}ms` }}>
       <span className="tl-node" aria-hidden="true">{academic ? <GraduationCap size={18} strokeWidth={1.8} /> : <Briefcase size={18} strokeWidth={1.8} />}</span>
       <article className="glass tl-card">
         <header>
@@ -136,7 +158,12 @@ function ExperienceCard({ e, idx }: { e: Exp; idx: number }) {
   );
 }
 
-export function ExperiencePage({ d, sec }: { d: Portfolio; sec?: Sec }) {
+export function ExperiencePage({ d, focusId }: { d: Portfolio; sec?: Sec; focusId?: string }) {
+  useEffect(() => {
+    if (!focusId) return;
+    const t = setTimeout(() => document.getElementById(`exp-${focusId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 450);
+    return () => clearTimeout(t);
+  }, [focusId]);
   return (
     <Section id="experience-page" first>
       <div style={{ marginBottom: '1.4rem' }}><a className="btn ghost mag" href="#/"><span aria-hidden="true">←</span> Back to portfolio</a></div>
