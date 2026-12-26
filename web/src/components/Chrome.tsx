@@ -211,17 +211,17 @@ export function Announcement({ a }: { a: NonNullable<Portfolio['announcement']> 
 }
 
 /* ---------------------------------------------------------------- navigation */
-/** Monogram + name + one short descriptor taken from the profile title. All text comes from the CMS. */
+/** Name (first word accented) + one short descriptor taken from the profile title. All text comes from the CMS. */
 function Wordmark({ d }: { d: Portfolio }) {
   const name = d.site.logoText || d.profile?.fullName || '';
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
+  const [first, ...rest] = name.split(/\s+/);
   const parts = (d.profile?.title ?? '').split('|').map((s) => s.trim()).filter(Boolean);
   const role = parts[1] ?? parts[0] ?? '';
   return (
-    <>
-      <span className="wm-badge" aria-hidden="true">{initials}</span>
-      <span className="wm-text"><b>{name}</b>{role && <small>{role}</small>}</span>
-    </>
+    <span className="wm-text">
+      <b><span className="wm-a">{first}</span>{rest.length > 0 && <span className="wm-l">{rest.join(' ')}</span>}</b>
+      {role && <small>{role}</small>}
+    </span>
   );
 }
 

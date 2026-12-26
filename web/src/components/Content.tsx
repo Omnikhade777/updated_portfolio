@@ -43,21 +43,6 @@ export function Process({ d, sec }: { d: Portfolio; sec: Sec }) {
   );
 }
 
-/** The home page only shows a button. The full write-up lives on its own page (#/case-studies). */
-export function CaseStudies({ d, sec }: { d: Portfolio; sec: Sec }) {
-  const ref = useReveal<HTMLDivElement>();
-  if (!d.caseStudies.length) return null;
-  const many = d.caseStudies.length > 1;
-  return (
-    <Section id={sec.key}>
-      <div className="cslink rv" ref={ref}>
-        {sec.subtitle && <p className="sub" style={{ marginBottom: '1rem' }}>{sec.subtitle}</p>}
-        <a className="btn mag" href="#/case-studies">{many ? 'View case studies' : 'View case study'} <Arrow /></a>
-      </div>
-    </Section>
-  );
-}
-
 export function CaseStudyPage({ d, sec, slug }: { d: Portfolio; sec?: Sec; slug?: string }) {
   const list = slug ? d.caseStudies.filter((c) => c.slug === slug) : d.caseStudies;
   const back = slug ? { href: '#/experience', label: 'Back to experience' } : { href: '#/', label: 'Back to portfolio' };

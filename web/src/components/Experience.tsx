@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { prefersReducedMotion, useReveal } from '../lib/hooks';
+import { prefersReducedMotion, useNarrow, useReveal } from '../lib/hooks';
 import type { Experience as Exp, Portfolio, Section as Sec } from '../types';
 import { Briefcase, GraduationCap } from 'lucide-react';
 import { Arrow, Rich, Section, SectionHead, Tags, extProps } from './common';
@@ -7,7 +7,8 @@ import { Arrow, Rich, Section, SectionHead, Tags, extProps } from './common';
 const when = (e: Exp) => e.durationLabel || [e.startDate, e.isCurrent ? 'Present' : e.endDate].filter(Boolean).join(' – ') || e.employmentType;
 
 /** The glowing curved timeline: the line draws as you scroll and each marker lights up when reached. */
-function Curve({ items, pathD }: { items: Exp[]; pathD: string }) {
+function Curve({ items, pathD, tall }: { items: Exp[]; pathD: string; tall: boolean }) {
+  const [VW, VH] = tall ? [400, 860] : [1200, 820];
   const curve = useRef<HTMLDivElement>(null);
   const prog = useRef<SVGPathElement>(null);
   const head = useRef<SVGCircleElement>(null);
@@ -44,7 +45,7 @@ function Curve({ items, pathD }: { items: Exp[]; pathD: string }) {
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
     return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); };
-  }, [items, RM]);
+  }, [items, RM, pathD]);
 
   useEffect(() => {
     const path = prog.current, h = head.current;
@@ -57,8 +58,8 @@ function Curve({ items, pathD }: { items: Exp[]; pathD: string }) {
   }, [p, marks]);
 
   return (
-    <div className="curve" ref={curve}>
-      <svg viewBox="0 0 1200 820" aria-hidden="true">
+    <div className={`curve${tall ? ' tall' : ''}`} ref={curve} style={{ aspectRatio: `${VW}/${VH}` }}>
+      <svg viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true">
         <path className="cbase" d={pathD} />
         <path className="cprog" ref={prog} d={pathD} style={len.current ? undefined : { strokeDasharray: 99999, strokeDashoffset: 99999 }} />
         <circle className="chead" ref={head} r="7" cx="70" cy="190" opacity="0" />
@@ -69,8 +70,8 @@ function Curve({ items, pathD }: { items: Exp[]; pathD: string }) {
           <a
             key={e.id}
             href={`#/experience/${e.id}`}
-            className={`m${m.x > 600 ? ' r' : ''}${p >= m.f ? ' in' : ''}`}
-            style={{ left: `${(m.x / 1200) * 100}%`, top: `${(m.y / 820) * 100}%` }}
+            className={`m${tall ? (m.f > 0.9 ? ' b' : m.x < VW / 2 ? ' ts' : ' l') : m.x > 600 ? ' r' : ''}${p >= m.f ? ' in' : ''}`}
+            style={{ left: `${(m.x / VW) * 100}%`, top: `${(m.y / VH) * 100}%` }}
             aria-label={`View experience: ${e.role}, ${e.company}, ${when(e)}`}
           >
             <i className="hit" /><i className="pt" /><i className="stem" />
@@ -78,6 +79,7 @@ function Curve({ items, pathD }: { items: Exp[]; pathD: string }) {
             <div className="txt">
               <h3>{e.role}</h3>
               <p className="mono" style={{ marginTop: '.2rem' }}>{e.company} · {when(e)}</p>
+              <span className="go">View Experience <span aria-hidden="true">→</span></span>
             </div>
           </a>
         );
@@ -88,24 +90,16 @@ function Curve({ items, pathD }: { items: Exp[]; pathD: string }) {
 
 const CURVE_D = 'M70 190 C420 200 760 230 1000 310 C1140 360 1170 480 1090 570 C1000 660 640 700 320 770';
 
-/** Home page: the scroll-drawn path. Each experience on the path (and in the mobile list) links to the Experience page. */
+const CURVE_TALL = 'M56 26 C56 190 56 250 120 330 C200 430 342 390 342 520 C342 640 300 700 200 750';
+
+/** Home page: the scroll-drawn path (landscape on desktop, portrait on phones). Each experience on it links to the Experience page. */
 export function Experience({ d, sec }: { d: Portfolio; sec: Sec }) {
+  const tall = useNarrow();
   if (!d.experiences.length) return null;
   return (
     <Section id={sec.key}>
       <SectionHead title={sec.title} subtitle={sec.subtitle ?? 'Scroll to draw the path.'} />
-      <Curve items={d.experiences} pathD={CURVE_D} />
-      <ul className="vtl">
-        {d.experiences.map((e) => (
-          <li key={e.id}>
-            <a href={`#/experience/${e.id}`} aria-label={`View experience: ${e.role}, ${e.company}, ${when(e)}`}>
-              <h3>{e.role}</h3>
-              <p>{e.company} · {when(e)}</p>
-              <span className="vtl-go">View Experience <span aria-hidden="true">→</span></span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Curve key={tall ? 't' : 'w'} items={d.experiences} pathD={tall ? CURVE_TALL : CURVE_D} tall={tall} />
     </Section>
   );
 }

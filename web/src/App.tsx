@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { About } from './components/About';
 import { Achievements, Education } from './components/Credentials';
 import { Announcement, Cursor, Footer, FloatingWhatsapp, Nav, StarField } from './components/Chrome';
-import { CaseStudies, CaseStudyPage, Process, Services, Testimonials } from './components/Content';
+import { CaseStudyPage, Process, Services, Testimonials } from './components/Content';
 import { Contact } from './components/Contact';
 import { Experience, ExperiencePage } from './components/Experience';
 import { Hero } from './components/Hero';
@@ -35,7 +35,7 @@ function hasContent(key: string, d: Portfolio): boolean {
 }
 
 const RENDER: Record<string, (p: { d: Portfolio; sec: Section }) => JSX.Element | null> = {
-  about: About, skills: Skills, services: Services, experience: Experience, caseStudies: CaseStudies, projects: Projects,
+  about: About, skills: Skills, services: Services, experience: Experience, projects: Projects,
   process: Process, education: Education, achievements: Achievements, testimonials: Testimonials, contact: Contact,
 };
 

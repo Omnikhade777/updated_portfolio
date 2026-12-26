@@ -84,3 +84,17 @@ export function useSeen<T extends HTMLElement>() {
   }, []);
   return [ref, seen] as const;
 }
+
+/** True below 900px. Used to pick the portrait version of the experience path. */
+export function useNarrow(max = 900) {
+  const q = `(max-width:${max}px)`;
+  const [n, setN] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches);
+  useEffect(() => {
+    const m = matchMedia(q);
+    const f = () => setN(m.matches);
+    f();
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, [q]);
+  return n;
+}
