@@ -224,3 +224,5 @@ a.m{text-decoration:none;color:inherit;cursor:pointer;display:block}
 .svcpanel.open{grid-template-rows:1fr}
 .svcpanel>div{overflow:hidden;min-height:0}
 .svcpanel .pgrid{padding-top:1.2rem}
+
+a.m,a.m:hover{text-decoration:none}
