@@ -13,6 +13,7 @@ function Curve({ items, pathD, tall }: { items: Exp[]; pathD: string; tall: bool
   const prog = useRef<SVGPathElement>(null);
   const head = useRef<SVGCircleElement>(null);
   const [marks, setMarks] = useState<{ x: number; y: number; f: number }[]>([]);
+  const [pebs, setPebs] = useState<{ x: number; y: number; f: number }[]>([]);
   const [p, setP] = useState(0);
   const len = useRef(0);
   const RM = useMemo(prefersReducedMotion, []);
@@ -30,6 +31,7 @@ function Curve({ items, pathD, tall }: { items: Exp[]; pathD: string; tall: bool
         const pt = path.getPointAtLength(len.current * f);
         return { x: pt.x, y: pt.y, f };
       }));
+      setPebs([0.2, 0.34, 0.5, 0.66, 0.8].map((f) => { const pt = path.getPointAtLength(len.current * f); return { x: pt.x, y: pt.y, f }; }));
     };
     init();
     const update = () => {
@@ -60,9 +62,18 @@ function Curve({ items, pathD, tall }: { items: Exp[]; pathD: string; tall: bool
   return (
     <div className={`curve${tall ? ' tall' : ''}`} ref={curve} style={{ aspectRatio: `${VW}/${VH}` }}>
       <svg viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true">
-        <path className="cbase" d={pathD} />
+        <defs>
+          <linearGradient id="cgrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style={{ stopColor: 'var(--acc)' }} />
+            <stop offset="1" style={{ stopColor: '#38bdf8' }} />
+          </linearGradient>
+        </defs>
+        <path className="croad-o" d={pathD} />
+        <path className="croad" d={pathD} />
+        <path className="cdash" d={pathD} />
         <path className="cprog" ref={prog} d={pathD} style={len.current ? undefined : { strokeDasharray: 99999, strokeDashoffset: 99999 }} />
-        <circle className="chead" ref={head} r="7" cx="70" cy="190" opacity="0" />
+        {pebs.map((b) => <circle key={b.f} className={`peb${p >= b.f ? ' on' : ''}`} cx={b.x} cy={b.y} r={tall ? 8 : 10} />)}
+        <circle className="chead" ref={head} r={tall ? 9 : 11} cx="70" cy="190" opacity="0" />
       </svg>
       {marks.map((m, i) => {
         const e = items[i]!;
@@ -74,7 +85,7 @@ function Curve({ items, pathD, tall }: { items: Exp[]; pathD: string; tall: bool
             style={{ left: `${(m.x / VW) * 100}%`, top: `${(m.y / VH) * 100}%` }}
             aria-label={`View experience: ${e.role}, ${e.company}, ${when(e)}`}
           >
-            <i className="hit" /><i className="pt" /><i className="stem" />
+            <i className="hit" /><i className="pt"><b>{i + 1}</b></i><i className="stem" />
             <span className="tip">View Experience <span aria-hidden="true">→</span></span>
             <div className="txt">
               <h3>{e.role}</h3>
@@ -88,9 +99,9 @@ function Curve({ items, pathD, tall }: { items: Exp[]; pathD: string; tall: bool
   );
 }
 
-const CURVE_D = 'M70 190 C420 200 760 230 1000 310 C1140 360 1170 480 1090 570 C1000 660 640 700 320 770';
+const CURVE_D = 'M90 190 C430 170 1090 150 1080 320 C1070 480 130 410 120 590 C110 740 760 780 1010 720';
 
-const CURVE_TALL = 'M56 26 C56 190 56 250 120 330 C200 430 342 390 342 520 C342 640 300 700 200 750';
+const CURVE_TALL = 'M64 34 C64 130 64 150 120 190 C200 235 340 210 342 300 C344 390 150 380 80 430 C20 470 40 560 120 590 C220 625 344 600 344 690 C344 760 290 780 210 800';
 
 /** Home page: the scroll-drawn path (landscape on desktop, portrait on phones). Each experience on it links to the Experience page. */
 export function Experience({ d, sec }: { d: Portfolio; sec: Sec }) {

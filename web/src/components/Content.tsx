@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Glyph } from '../lib/icons';
 import { useReveal } from '../lib/hooks';
 import type { Portfolio, Section as Sec } from '../types';
@@ -5,10 +7,16 @@ import { Arrow, Rich, Section, SectionHead, Tags, extProps } from './common';
 
 export function Services({ d, sec }: { d: Portfolio; sec: Sec }) {
   const ref = useReveal<HTMLDivElement>();
+  const [open, setOpen] = useState(false);
   if (!d.services.length) return null;
   return (
     <Section id={sec.key}>
       <SectionHead title={sec.title} subtitle={sec.subtitle} />
+      <button type="button" className="svcbar glass" aria-expanded={open} aria-controls="svc-panel" onClick={() => setOpen((o) => !o)}>
+        <span><b>{open ? 'Hide services' : 'View all services'}</b><small>{d.services.length} {d.services.length === 1 ? 'service' : 'services'} I offer</small></span>
+        <span className="chev" aria-hidden="true"><ChevronDown size={18} /></span>
+      </button>
+      <div id="svc-panel" className={`svcpanel${open ? ' open' : ''}`} aria-hidden={!open} {...(open ? {} : { inert: '' as unknown as undefined })}><div>
       <div className="pgrid rv" ref={ref}>
         {d.services.map((s, k) => (
           <article className="pcard glass svc" style={{ ['--k' as string]: k }} key={s.id}>
@@ -20,6 +28,7 @@ export function Services({ d, sec }: { d: Portfolio; sec: Sec }) {
           </article>
         ))}
       </div>
+      </div></div>
     </Section>
   );
 }
