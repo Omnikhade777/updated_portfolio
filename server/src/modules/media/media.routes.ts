@@ -1,3 +1,4 @@
+import { logger } from '../../lib/logger.js';
 import { randomUUID } from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
 import multer from 'multer';
@@ -265,6 +266,9 @@ export async function streamMedia(
     const safe = opts.name.replace(/[^\w.\- ]/g, '_');
     res.setHeader('Content-Disposition', `${opts.download ? 'attachment' : 'inline'}; filename="${safe}"`);
   }
-  obj.stream.on('error', () => res.destroy());
+  obj.stream.on('error', (err) => {
+    logger.error({ err, key }, 'media stream failed');
+    res.destroy();
+  });
   obj.stream.pipe(res);
 }

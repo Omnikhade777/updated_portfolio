@@ -20,6 +20,9 @@ export class S3Storage implements StorageProvider {
       region: o.region,
       endpoint: o.endpoint,
       forcePathStyle: o.forcePathStyle,
+      // Third-party S3 services (Supabase, R2, B2) do not fully support the SDK's default extra checksums.
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
       credentials:
         o.accessKeyId && o.secretAccessKey
           ? { accessKeyId: o.accessKeyId, secretAccessKey: o.secretAccessKey }
