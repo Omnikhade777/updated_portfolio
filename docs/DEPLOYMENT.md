@@ -24,7 +24,7 @@ If you prefer local files, set `STORAGE_DRIVER=local` and attach a persistent di
 
 **Any other host:** build `server/Dockerfile` and set the variables from `server/.env.example`. The container runs `prisma migrate deploy` on start, then the server. Health check: `GET /health`.
 
-**First run, once:** open a shell on the API service and run `npm run db:seed`. It creates the admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and the starter content. It is safe to repeat. After seeding you may remove `ADMIN_PASSWORD` from the environment. To reset a forgotten password later: set `ADMIN_PASSWORD` and run `npx tsx prisma/seed.ts --reset-password`.
+**First run:** nothing to do. The container seeds itself on every start (the seed is safe to repeat). It creates the admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and the starter content. It is safe to repeat. After seeding you may remove `ADMIN_PASSWORD` from the environment. To reset a forgotten password later: set `ADMIN_PASSWORD` and run `npx tsx prisma/seed.ts --reset-password`.
 
 ## 3. Public site and dashboard (static)
 Both read their API address at **build time**.

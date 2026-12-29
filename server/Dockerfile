@@ -17,5 +17,5 @@ RUN mkdir -p /app/uploads && chown -R node:node /app/uploads
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s CMD node -e "fetch('http://localhost:'+(process.env.PORT||4000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-# Applies pending migrations, then starts. Seed once manually: npm run db:seed
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.js"]
+# Applies pending migrations, seeds anything missing (safe to repeat, never overwrites edited content), then starts.
+CMD ["sh", "-c", "npx prisma migrate deploy && npx tsx prisma/seed.ts && node dist/server.js"]

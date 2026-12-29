@@ -29,8 +29,8 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
-      - key: STORAGE_DRIVER
-        value: s3
+      - key: STORAGE_DRIVER      # 'local' lets you start without a bucket, but uploads are lost on redeploy. Switch to s3 (R2) before uploading your photo/resume.
+        value: local
       - key: S3_BUCKET
         sync: false
       - key: S3_ENDPOINT
