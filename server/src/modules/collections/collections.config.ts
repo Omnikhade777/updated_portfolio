@@ -133,6 +133,7 @@ export const COLLECTIONS: CollectionDef[] = [
       isConfidential: opt(z.boolean()),
       confidentialNote: opt(optText(400)),
       thumbnailId: opt(mediaId),
+      caseStudyId: opt(mediaId),
       skillIds: opt(idList),
       mediaIds: opt(idList),
       ...common,

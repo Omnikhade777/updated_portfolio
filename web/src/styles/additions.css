@@ -226,3 +226,37 @@ a.m{text-decoration:none;color:inherit;cursor:pointer;display:block}
 .svcpanel .pgrid{padding-top:1.2rem}
 
 a.m,a.m:hover{text-decoration:none}
+
+/* projects */
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+.pj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem;perspective:1200px}
+.pj{position:relative;min-width:0;transition:opacity .9s cubic-bezier(.2,.8,.2,1) calc(var(--k,0)*110ms),transform .9s cubic-bezier(.2,.8,.2,1) calc(var(--k,0)*110ms),filter .9s ease calc(var(--k,0)*110ms)}
+.js .pj-grid:not(.in) .pj{opacity:0;transform:translateY(46px) scale(.95);filter:blur(8px)}
+.pj-in{--rx:0deg;--ry:0deg;position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden;border-radius:20px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .4s,border-color .4s;will-change:transform}
+.pj-in::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .4s;background:conic-gradient(from var(--ang),transparent 0 55%,var(--acc),#38bdf8,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:pjspin 4s linear infinite;animation-play-state:paused}
+.pj-in::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),color-mix(in oklab,var(--acc) 22%,transparent),transparent 62%)}
+.pj-in:hover{box-shadow:0 24px 60px -24px var(--glow);border-color:transparent}
+.pj-in:hover::before,.pj-in:focus-within::before{opacity:1;animation-play-state:running}
+.pj-in:hover::after{opacity:1}
+@keyframes pjspin{to{--ang:360deg}}
+.pj-art{position:relative;aspect-ratio:16/6.5;overflow:hidden;display:grid;place-items:center;background:radial-gradient(120% 140% at 20% 10%,hsl(var(--hue) 85% 62% / .55),transparent 60%),radial-gradient(100% 120% at 90% 90%,hsl(calc(var(--hue) + 70) 85% 60% / .45),transparent 60%),color-mix(in oklab,var(--bg) 88%,var(--fg))}
+.pj-art::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,hsl(var(--hue) 90% 70% / .22),transparent 40%);animation:pjorb 9s linear infinite}
+.pj-art span{position:relative;font:800 clamp(2.4rem,6vw,3.6rem) var(--f-display);letter-spacing:.04em;color:transparent;-webkit-text-stroke:1.5px color-mix(in oklab,var(--fg) 55%,transparent);transition:transform .6s cubic-bezier(.2,.8,.2,1),letter-spacing .6s}
+.pj-in:hover .pj-art span{transform:scale(1.1);letter-spacing:.12em}
+.pj-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.pj-in:hover .pj-art img{transform:scale(1.06)}
+@keyframes pjorb{to{transform:rotate(360deg)}}
+.pj-body{position:relative;display:flex;flex-direction:column;gap:.8rem;flex:1;padding:1.3rem 1.4rem 1.5rem}
+.pj-n{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.pj-t{font:700 1.35rem/1.25 var(--f-display);letter-spacing:-.01em}
+.pj-link{display:inline-flex;align-items:center;gap:.35rem;color:inherit;text-decoration:none}
+.pj-link::after{content:"";position:absolute;inset:0;z-index:1}
+.pj-link svg{flex:0 0 auto;transition:transform .35s cubic-bezier(.2,.8,.2,1),color .3s}
+.pj-in:hover .pj-link svg{transform:translate(4px,-4px);color:var(--acc)}
+.pj-link:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:6px}
+.pj-body .d{color:var(--muted);font-size:.93rem}
+.pj-acts{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:.7rem;margin-top:auto;padding-top:.4rem}
+.pj-acts .btn{padding:.7rem 1.15rem;font-size:.88rem}
+@media (max-width:820px){.pj-grid{grid-template-columns:1fr;gap:1.2rem}}
+@media (hover:none){.pj-in{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.pj,.pj-in,.pj-art span,.pj-art img{transition:none!important}.pj-in::before,.pj-art::before{animation:none!important}.js .pj-grid:not(.in) .pj{opacity:1;transform:none;filter:none}}

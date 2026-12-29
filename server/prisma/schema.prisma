@@ -244,6 +244,7 @@ model CaseStudy {
   skills      CaseStudySkill[]
   media       CaseStudyMedia[]
   experiences Experience[]
+  projects    Project[]
 
   @@index([status, isVisible, sortOrder])
 }
@@ -267,12 +268,14 @@ model Project {
   isConfidential   Boolean       @default(false)
   confidentialNote String?
   thumbnailId      String?
+  caseStudyId      String?
   sortOrder        Int           @default(0)
   status           ContentStatus @default(DRAFT)
   isVisible        Boolean       @default(true)
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
+  caseStudy CaseStudy?     @relation(fields: [caseStudyId], references: [id], onDelete: SetNull)
   thumbnail Media?         @relation("ProjectThumb", fields: [thumbnailId], references: [id], onDelete: SetNull)
   skills    ProjectSkill[]
   media     ProjectMedia[]

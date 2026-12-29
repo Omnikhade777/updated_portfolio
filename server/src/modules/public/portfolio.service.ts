@@ -287,6 +287,11 @@ export async function buildPortfolio(preview = false) {
       isConfidential: p.isConfidential,
       confidentialNote: p.isConfidential ? p.confidentialNote : null,
       thumbnail: confidentialMedia(p.isConfidential, pm(p.thumbnailId)),
+      // Only a case study that is itself public can be linked from the public site.
+      caseStudy: (() => {
+        const c = p.caseStudyId ? caseStudies.find((x) => x.id === p.caseStudyId) : undefined;
+        return c ? { slug: c.slug, title: c.title, tagline: c.tagline } : null;
+      })(),
       gallery: p.isConfidential ? [] : p.media.map((m) => pm(m.mediaId)).filter(Boolean),
       skills: skillsOf(p.skills as any),
     })),

@@ -225,7 +225,8 @@ describe('public API caching and seo files', () => {
 
   it('dashboard summarises state for the admin', async () => {
     const d = (await c.get('/api/admin/dashboard')).body;
-    expect(d.content.project.draft).toBe(4);
+    expect(d.content.project.draft).toBe(0);
+    expect(d.content.project.published).toBe(4);
     expect(d.messages.unread).toBe(0);
     expect(d.resume.hasFile).toBe(false);
   });

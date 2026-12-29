@@ -85,12 +85,12 @@ describe('media library', () => {
     const del = await c.del(`/api/admin/media/${id}`);
     expect(del.status).toBe(409);
 
-    const before = (await portfolio()).projects[0].thumbnail.url;
+    const before = (await portfolio()).projects.find((x: any) => x.name === 'With image').thumbnail.url;
     const rep = await c.agent.post(`/api/admin/media/${id}/replace`).set('X-CSRF-Token', c.csrf).attach('file', await png(900, 900, '#cc3333'), 'new.png');
     expect(rep.status).toBe(200);
     expect(rep.body.id).toBe(id);
     expect(rep.body.width).toBe(900);
-    const after = (await portfolio()).projects[0].thumbnail;
+    const after = (await portfolio()).projects.find((x: any) => x.name === 'With image').thumbnail;
     expect(after.url).not.toBe(before); // cache busting
     expect(after.width).toBe(900);
     expect((await pub().get(new URL(before).pathname)).status).toBe(404); // old file is gone
@@ -98,7 +98,7 @@ describe('media library', () => {
 
     const forced = await c.del(`/api/admin/media/${id}?force=true`);
     expect(forced.status).toBe(200);
-    expect((await portfolio()).projects[0].thumbnail).toBeNull();
+    expect((await portfolio()).projects.find((x: any) => x.name === 'With image').thumbnail).toBeNull();
     expect((await pub().get(new URL(after.url).pathname)).status).toBe(404);
     expect(fs.existsSync(process.env.UPLOAD_DIR! + '/' + id)).toBe(false);
   });

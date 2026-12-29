@@ -14,7 +14,7 @@ beforeAll(async () => {
 afterAll(() => prisma.$disconnect());
 
 describe('seed data', () => {
-  it('seeds Om\'s content; placeholder projects are drafts and not public', async () => {
+  it('seeds Om\'s content; placeholder projects are published with no links yet', async () => {
     const p = await portfolio();
     expect(p.profile.fullName).toBe('Om Nikhade');
     expect(p.experiences.map((e: any) => [e.kind, e.durationLabel])).toEqual([['academic', '2 Years'], ['professional', '6 Months']]);
@@ -26,15 +26,17 @@ describe('seed data', () => {
     expect(p.services).toHaveLength(6);
     expect(p.process).toEqual([]); // the "How I work" section is hidden by default (steps are kept in the CMS)
     expect(p.achievements).toHaveLength(2);
-    expect(p.projects).toEqual([]);
+    expect(p.projects.map((x: any) => x.name)).toEqual(['SurplusLink', 'Naukari.com', 'Thinkory', 'Manomitra AI']);
+    expect(p.projects.map((x: any) => [x.liveUrl, x.caseStudy])).toEqual(Array(4).fill([null, null]));
     const admin = await c.get('/api/admin/projects');
     expect(admin.body.items.map((x: any) => x.name)).toEqual(['SurplusLink', 'Naukari.com', 'Thinkory', 'Manomitra AI']);
-    expect(admin.body.items.every((x: any) => x.status === 'DRAFT')).toBe(true);
+    expect(admin.body.items.every((x: any) => x.status === 'PUBLISHED')).toBe(true);
   });
 });
 
 describe('project CRUD, publishing and visibility', () => {
   let id: string;
+  const demo = async () => (await portfolio()).projects.filter((x: any) => x.slug === 'demo-app');
   it('creates with validation, sanitization and slug generation', async () => {
     const bad = await c.post('/api/admin/projects').send({ name: '' });
     expect(bad.status).toBe(400);
@@ -62,22 +64,21 @@ describe('project CRUD, publishing and visibility', () => {
   });
 
   it('draft projects are invisible publicly until published', async () => {
-    expect((await portfolio()).projects).toHaveLength(0);
+    expect(await demo()).toHaveLength(0);
     expect((await pub().get('/api/public/projects/demo-app')).status).toBe(404);
     await c.post(`/api/admin/projects/${id}/publish`).send({});
-    const p = await portfolio();
-    expect(p.projects.map((x: any) => x.slug)).toEqual(['demo-app']);
+    expect(await demo()).toHaveLength(1);
     expect((await pub().get('/api/public/projects/demo-app')).body.name).toBe('Demo App');
   });
 
   it('unpublish and hide both remove it from the public site', async () => {
     await c.post(`/api/admin/projects/${id}/unpublish`).send({});
-    expect((await portfolio()).projects).toHaveLength(0);
+    expect(await demo()).toHaveLength(0);
     await c.post(`/api/admin/projects/${id}/publish`).send({});
     await c.patch(`/api/admin/projects/${id}/visibility`).send({ isVisible: false });
-    expect((await portfolio()).projects).toHaveLength(0);
+    expect(await demo()).toHaveLength(0);
     await c.patch(`/api/admin/projects/${id}/visibility`).send({ isVisible: true });
-    expect((await portfolio()).projects).toHaveLength(1);
+    expect(await demo()).toHaveLength(1);
   });
 
   it('updates (partial), persists, and slug stays unique', async () => {
@@ -85,10 +86,26 @@ describe('project CRUD, publishing and visibility', () => {
     expect(up.status).toBe(200);
     expect(up.body.isFeatured).toBe(true);
     expect(up.body.name).toBe('Demo App'); // untouched
-    expect((await portfolio()).projects[0].shortDescription).toBe('Updated');
+    expect((await demo())[0].shortDescription).toBe('Updated');
     const again = await c.post('/api/admin/projects').send({ name: 'Demo App' });
     expect(again.body.slug).toBe('demo-app-2');
     await c.del(`/api/admin/projects/${again.body.id}`);
+  });
+
+  it('links a case study, exposes it publicly only while that case study is public', async () => {
+    const cs = (await portfolio()).caseStudies[0];
+    const full = (await c.get('/api/admin/case-studies')).body.items.find((x: any) => x.slug === cs.slug);
+    expect((await c.put(`/api/admin/projects/${id}`).send({ caseStudyId: 'nope-not-real' })).status).toBe(400);
+    expect((await c.put(`/api/admin/projects/${id}`).send({ caseStudyId: full.id, liveUrl: 'https://example.com/demo' })).status).toBe(200);
+    let p = (await demo())[0];
+    expect(p.caseStudy).toMatchObject({ slug: cs.slug });
+    expect(p.liveUrl).toBe('https://example.com/demo');
+    await c.post(`/api/admin/case-studies/${full.id}/unpublish`).send({});
+    expect((await demo())[0].caseStudy).toBeNull();
+    await c.post(`/api/admin/case-studies/${full.id}/publish`).send({});
+    await c.put(`/api/admin/projects/${id}`).send({ caseStudyId: null, liveUrl: null });
+    p = (await demo())[0];
+    expect(p.caseStudy).toBeNull();
   });
 
   it('duplicates as an unpublished, non-featured draft', async () => {

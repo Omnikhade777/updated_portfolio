@@ -200,7 +200,7 @@ export const COLLECTION_DEFS: CDef[] = [
       { key: 'shortDescription', label: 'Short description', type: 'text', max: 400 }, { key: 'description', label: 'Description', type: 'rich', max: 10000 },
       { key: 'problem', label: 'Problem', type: 'rich', max: 4000 }, { key: 'solution', label: 'Solution', type: 'rich', max: 4000 },
       { key: 'features', label: 'Features', type: 'listarea', max: 30 }, { key: 'architecture', label: 'Architecture', type: 'rich', max: 4000 }, { key: 'role', label: 'My role', type: 'rich', max: 3000 },
-      { key: 'githubUrl', label: 'GitHub URL', type: 'url', half: true }, { key: 'liveUrl', label: 'Live URL', type: 'url', half: true }, { key: 'videoUrl', label: 'Demo video URL', type: 'url' },
+      { key: 'githubUrl', label: 'GitHub URL', type: 'url', half: true }, { key: 'liveUrl', label: 'Live (deployed) URL', type: 'url', half: true, hint: 'The project name on the site opens this link.' }, { key: 'caseStudyId', label: 'Case study button', type: 'casestudy', hint: 'Shows a “Case Study” button on the project card that opens the case study page. Only appears once that case study is published.' }, { key: 'videoUrl', label: 'Demo video URL', type: 'url' },
       ...conf, { key: 'thumbnailId', label: 'Thumbnail', type: 'media', purpose: 'PROJECT' }, { key: 'mediaIds', label: 'Screenshots', type: 'medias', hint: 'Hidden publicly when the project is confidential.' },
       { key: 'skillIds', label: 'Technologies', type: 'skills' }, ...common,
     ] },

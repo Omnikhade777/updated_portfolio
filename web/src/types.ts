@@ -48,6 +48,7 @@ export interface Project {
   features: string[]; architecture: string; role: string; githubUrl: string | null; liveUrl: string | null; videoUrl: string | null;
   projectStatus: 'COMPLETED' | 'IN_DEVELOPMENT' | 'LIVE' | 'ARCHIVED'; isFeatured: boolean; isConfidential: boolean;
   confidentialNote: string | null; thumbnail: MediaRef | null; gallery: MediaRef[]; skills: Skill[];
+  caseStudy: { slug: string; title: string; tagline: string } | null;
 }
 export interface Education { id: string; degree: string; field: string; institution: string; location: string | null; startYear: string | null; endYear: string | null; grade: string | null; description: string }
 export interface Achievement { id: string; title: string; eventName: string; category: string; description: string; year: string | null; certificate: MediaRef | null; documentUrl: string | null }

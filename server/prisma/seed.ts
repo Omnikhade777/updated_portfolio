@@ -271,15 +271,15 @@ export async function seedContent() {
   }
 
   if ((await prisma.project.count()) === 0) {
-    // Names only were provided. Everything else is left for the admin to fill in, and the projects stay DRAFT
-    // so nothing half-empty appears on the public site.
+    // Names only were provided. They are published so the Projects section shows; the live link, description,
+    // screenshots and case study are added from the dashboard and appear on the cards as soon as they are set.
     const names = ['SurplusLink', 'Naukari.com', 'Thinkory', 'Manomitra AI'];
     for (const [i, name] of names.entries()) {
       await prisma.project.create({
-        data: { slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name, status: 'DRAFT', sortOrder: i },
+        data: { slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name, status: 'PUBLISHED', sortOrder: i },
       });
     }
-    console.log('+ projects (draft placeholders)');
+    console.log('+ projects (placeholders)');
   }
 
   if ((await prisma.education.count()) === 0) {
