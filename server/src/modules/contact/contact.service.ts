@@ -1,6 +1,7 @@
 import { env } from '../../config/env.js';
 import { logger } from '../../lib/logger.js';
 import { getTransport } from '../../lib/mailer.js';
+import { notificationHtml, notificationText } from '../../lib/email-template.js';
 import { prisma } from '../../lib/prisma.js';
 import { getSetting } from '../settings/settings.service.js';
 
@@ -31,14 +32,23 @@ export async function notifyMessage(messageId: string) {
     });
     return;
   }
+  const data = {
+    name: msg.name,
+    email: msg.email,
+    inquiryType: msg.inquiryType,
+    subject: msg.subject,
+    message: msg.message,
+    receivedAt: msg.createdAt,
+    adminUrl: env.ADMIN_URL,
+  };
   try {
     await transport.sendMail({
       from: env.MAIL_FROM,
       to,
       replyTo: msg.email,
       subject: oneLine(`[Portfolio] ${msg.inquiryType}: ${msg.subject}`).slice(0, 200),
-      text: `From: ${msg.name} <${msg.email}>\nType: ${msg.inquiryType}\nSubject: ${msg.subject}\n\n${msg.message}\n`,
-      html: `<p><strong>From:</strong> ${esc(msg.name)} &lt;${esc(msg.email)}&gt;<br><strong>Type:</strong> ${esc(msg.inquiryType)}<br><strong>Subject:</strong> ${esc(msg.subject)}</p><p style="white-space:pre-wrap">${esc(msg.message)}</p>`,
+      text: notificationText(data),
+      html: notificationHtml(data),
     });
     await prisma.contactMessage.update({ where: { id: messageId }, data: { notificationStatus: 'SENT', notificationError: null } });
   } catch (err) {

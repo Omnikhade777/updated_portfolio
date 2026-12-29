@@ -11,6 +11,8 @@ const schema = z.object({
   PORT: z.coerce.number().int().default(4000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   API_PUBLIC_URL: z.string().url().default('http://localhost:4000'),
+  /** Dashboard address, used for the "Open dashboard" button in notification emails. Optional. */
+  ADMIN_URL: z.string().url().optional().or(z.literal('').transform(() => undefined)),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   TRUST_PROXY: z.string().default('0'),
 
