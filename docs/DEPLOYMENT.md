@@ -41,7 +41,7 @@ Both are single-page apps; the dashboard uses hash routes so it needs no rewrite
 2. Upload your transparent profile photo in the Media library, then choose it in *Page content → Personal information*. Optionally add the light-theme photo.
 3. Upload the resume in *Resume*.
 4. Check *Settings → WhatsApp* (number assumed to be +91) and *Settings → Email notifications*.
-5. Fill and publish your four projects (they start as drafts). Mark any client work as **Confidential**.
+5. Open each of your four projects (they start published with only a name): add the description, screenshots, technologies, the **Live URL** (the project name on the site opens it) and, if there is one, the **Case study button**. Mark any client work as **Confidential**.
 6. Send yourself a test message from the contact form and confirm the email arrives (*Messages* shows delivery status, with a resend button).
 7. Set *Settings → SEO* (title, description, social image, canonical URL = your final domain). Submit `https://api…/sitemap.xml` or serve your own sitemap if you want search engines to find it.
 8. Change nothing in code to edit content later: use the dashboard.
