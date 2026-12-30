@@ -85,7 +85,8 @@ export default function App() {
 
   return (
     <>
-      <StarField enabled={d.features.backgroundEffects} />
+      {/* The experience and case-study pages stay plain: no floating shapes behind the content. */}
+      <StarField enabled={d.features.backgroundEffects && !onExp && !onCase} />
       <Cursor enabled={d.features.customCursor} />
       {PREVIEW && <div className="previewbar">Preview mode: unpublished drafts are visible here.</div>}
       {d.announcement && <Announcement a={d.announcement} />}

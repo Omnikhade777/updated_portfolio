@@ -260,3 +260,16 @@ a.m,a.m:hover{text-decoration:none}
 @media (max-width:820px){.pj-grid{grid-template-columns:1fr;gap:1.2rem}}
 @media (hover:none){.pj-in{transform:none!important}}
 @media (prefers-reduced-motion:reduce){.pj,.pj-in,.pj-art span,.pj-art img{transition:none!important}.pj-in::before,.pj-art::before{animation:none!important}.js .pj-grid:not(.in) .pj{opacity:1;transform:none;filter:none}}
+
+/* about stats: never let the text leave its box */
+.stat{min-width:0}
+.stat .num{overflow-wrap:anywhere}
+@media (max-width:520px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .stats .stat:first-child:nth-last-child(3){grid-column:1/-1}
+ .stat{padding:1rem .6rem}
+}
+/* breathing room between the experience path and the next section */
+.curve{margin-bottom:2.5rem}
+.curve.tall{margin-bottom:7.5rem}
+@media (min-width:701px){.curve{margin-bottom:3.5rem}}
