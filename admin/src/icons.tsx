@@ -15,7 +15,7 @@ const LUCIDE: Record<string, LucideIcon> = {
   workflow: Workflow, wrench: Wrench, zap: Zap,
 };
 
-interface Si { t: string; p: string; c: string }
+interface Si { t: string; p: string; c: string; i?: string }
 const SI = siIcons as Record<string, Si>;
 
 const lum = (h: string) => {
@@ -45,6 +45,7 @@ export function IconPreview({ iconKey, size = 22 }: { iconKey?: string | null; s
   const k = parseKey(iconKey);
   if (k?.kind === 'si' && SI[k.name]) {
     const d = SI[k.name]!;
+    if (d.i) return <img src={d.i} alt="" width={size} height={size} aria-hidden="true" style={{ borderRadius: '50%' }} />;
     const dark = lum(d.c) < 0.35;
     return <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><path d={d.p} fill={dark ? 'currentColor' : `#${d.c}`} /></svg>;
   }

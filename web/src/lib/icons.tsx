@@ -16,7 +16,7 @@ const LUCIDE: Record<string, LucideIcon> = {
   workflow: Workflow, wrench: Wrench, zap: Zap,
 };
 
-interface Si { t: string; p: string; c: string }
+interface Si { t: string; p: string; c: string; i?: string }
 const SI = siIcons as Record<string, Si>;
 
 const lum = (h: string) => {
@@ -44,6 +44,7 @@ export function Glyph({ iconKey, media, name = '', size = 24, className }: IconP
   const k = parseKey(iconKey);
   if (k?.kind === 'si' && SI[k.name]) {
     const d = SI[k.name]!;
+    if (d.i) return <img src={d.i} alt="" width={size} height={size} className={className} style={{ borderRadius: '50%' }} />;
     const fill = lum(d.c) < 0.2 ? '#ffffff' : `#${d.c}`;
     return (
       <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false" className={className}>
@@ -65,6 +66,7 @@ export function SocialGlyph({ iconKey, platform, size = 18 }: { iconKey: string 
     const k = parseKey(key)!;
     if (k.kind === 'si') {
       const d = SI[k.name]!;
+      if (d.i) return <img src={d.i} alt="" width={size} height={size} style={{ borderRadius: '50%' }} />;
       return (
         <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">
           <path d={d.p} fill="currentColor" />
