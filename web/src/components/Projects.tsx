@@ -26,12 +26,26 @@ const untilt = (e: React.PointerEvent<HTMLElement>) => {
   e.currentTarget.style.setProperty('--ry', '0deg');
 };
 
+/** The thumbnail follows the pointer (mouse or finger) inside its frame, like looking around the picture. */
+function drift(e: React.PointerEvent<HTMLElement>) {
+  const c = e.currentTarget;
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--ix', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+  c.style.setProperty('--iy', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+  c.classList.add('go');
+}
+const undrift = (e: React.PointerEvent<HTMLElement>) => {
+  e.currentTarget.style.setProperty('--ix', '0');
+  e.currentTarget.style.setProperty('--iy', '0');
+  e.currentTarget.classList.remove('go');
+};
+
 function ProjectCard({ p, k }: { p: Project; k: number }) {
   const live = p.liveUrl;
   return (
     <article className="pj" style={{ ['--k' as string]: k, ['--hue' as string]: (k * 47) % 360 }}>
       <div className="pj-in" onPointerMove={tilt} onPointerLeave={untilt}>
-        <div className="pj-art" aria-hidden={p.thumbnail ? undefined : true}>
+        <div className="pj-art" onPointerMove={drift} onPointerDown={drift} onPointerLeave={undrift} onPointerUp={(e) => e.pointerType !== 'mouse' && undrift(e)} onPointerCancel={undrift} aria-hidden={p.thumbnail ? undefined : true}>
           {p.thumbnail ? <img src={p.thumbnail.url} alt={p.thumbnail.alt} loading="lazy" /> : <span>{initials(p.name)}</span>}
         </div>
         <div className="pj-body">
