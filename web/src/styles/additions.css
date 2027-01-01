@@ -245,7 +245,9 @@ a.m,a.m:hover{text-decoration:none}
 .pj-in:hover .pj-art span{transform:scale(1.1);letter-spacing:.12em}
 .pj-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .pj-art{--ix:0;--iy:0;touch-action:pan-y;cursor:grab}
-.pj-art img{transform:scale(1.14) translate(calc(var(--ix)*-3.5%),calc(var(--iy)*-5%));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.pj-art{--px:50%;--py:50%}
+.pj-art img{object-position:var(--px) var(--py);transform-origin:var(--px) var(--py);transform:scale(1);transition:transform .5s cubic-bezier(.2,.8,.2,1),object-position .15s linear,transform-origin .15s linear}
+.pj-in:hover .pj-art img,.pj-art.go img{transform:scale(1.3)}
 .pj-art.go img{transition-duration:.12s}
 .pj-art span{transform:translate(calc(var(--ix)*14px),calc(var(--iy)*10px))}
 .pj-in:hover .pj-art span{transform:translate(calc(var(--ix)*14px),calc(var(--iy)*10px)) scale(1.1)}

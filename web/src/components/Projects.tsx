@@ -26,12 +26,16 @@ const untilt = (e: React.PointerEvent<HTMLElement>) => {
   e.currentTarget.style.setProperty('--ry', '0deg');
 };
 
-/** The thumbnail follows the pointer (mouse or finger) inside its frame, like looking around the picture. */
+/** Moving the pointer (or a finger) over the thumbnail pans across the whole picture, so every edge can be seen. */
 function drift(e: React.PointerEvent<HTMLElement>) {
   const c = e.currentTarget;
   const r = c.getBoundingClientRect();
-  c.style.setProperty('--ix', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
-  c.style.setProperty('--iy', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+  const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+  c.style.setProperty('--ix', ((x - 0.5) * 2).toFixed(3));
+  c.style.setProperty('--iy', ((y - 0.5) * 2).toFixed(3));
+  c.style.setProperty('--px', `${(x * 100).toFixed(1)}%`);
+  c.style.setProperty('--py', `${(y * 100).toFixed(1)}%`);
   c.classList.add('go');
 }
 const undrift = (e: React.PointerEvent<HTMLElement>) => {
